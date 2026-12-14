@@ -118,9 +118,9 @@ export function ComparisonMatrix({
                   >
                     <div className="flex flex-col items-end">
                       <span className="font-bold text-primary-900">{item.marketplaceName}</span>
-                      <span className="text-[10px] text-primary-500 font-normal">{item.sellerTierName}</span>
+                      <span className="text-[11px] text-primary-500 font-normal">{item.sellerTierName}</span>
                       {item.isBestMargin && (
-                        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
                           <Trophy className="h-3 w-3 text-emerald-600" />
                           <span>Margin Tertinggi</span>
                         </span>
@@ -259,7 +259,7 @@ export function ComparisonMatrix({
               ({formatPercentage(comparison.highestMargin)} margin).
             </div>
             <Link
-              href="/marketplace-calculator"
+              href="/seller/kalkulator"
               className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
             >
               <span>Hitung kustom di kalkulator</span>

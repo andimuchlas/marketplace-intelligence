@@ -5,6 +5,8 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    // Config files hold class names too (e.g. ad slot min-heights in config/ads.ts).
+    "./src/config/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {

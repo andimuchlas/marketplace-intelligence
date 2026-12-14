@@ -1,5 +1,6 @@
 'use client';
 
+import { trackAffiliateClick } from '@/lib/analytics';
 import { GoogleIcon } from '@/components/ui/Icon';
 import { PriceRadarResult } from '@/domain/radar/types';
 import { formatRupiah } from '@/lib/formatting/currency';
@@ -13,8 +14,10 @@ export function SearchBestDealBanner({ result }: SearchBestDealBannerProps) {
   if (!result || result.offers.length === 0) return null;
 
   const lowestOffer = result.offers.find((o) => o.isLowestPrice) || result.offers[0];
-  const hasSavings = result.priceDelta > 0;
-  const savingsPct = result.savingsPercentage || 0;
+  // Savings claims are only made when the cheapest offer is a real listing.
+  const isSampleWinner = lowestOffer.dataSource === 'sample';
+  const hasSavings = !isSampleWinner && result.priceDelta > 0;
+  const savingsPct = isSampleWinner ? 0 : result.savingsPercentage || 0;
 
   const clickTrackingUrl = `/api/radar/click?marketplace=${encodeURIComponent(
     lowestOffer.marketplaceId
@@ -30,7 +33,7 @@ export function SearchBestDealBanner({ result }: SearchBestDealBannerProps) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-xs">
               <GoogleIcon name="emoji_events" size={14} filled className="text-white" />
-              <span>Penawaran Termurah Ditemukan</span>
+              <span>{isSampleWinner ? 'Contoh Harga Termurah' : 'Penawaran Termurah Ditemukan'}</span>
             </span>
 
             {savingsPct > 0 && (
@@ -72,16 +75,27 @@ export function SearchBestDealBanner({ result }: SearchBestDealBannerProps) {
               <GoogleIcon name="verified" size={14} filled className="text-emerald-600" />
               Transaksi Langsung di Aplikasi Resmi
             </span>
-            <span className="text-[10px] text-stone-400">Garansi & Perlindungan Konsumen</span>
+            <span className="text-[11px] text-stone-500">Garansi & Perlindungan Konsumen</span>
           </div>
 
           <a
             href={clickTrackingUrl}
+            onClick={() =>
+              trackAffiliateClick({
+                marketplace: lowestOffer.marketplaceId,
+                placement: 'search_best_deal',
+                dataSource: lowestOffer.dataSource,
+              })
+            }
             target="_blank"
             rel="noopener noreferrer nofollow sponsored"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-subtle hover:bg-emerald-800 active:scale-95 transition-all"
           >
-            <span>Beli Termurah di {result.winningMarketplaceName}</span>
+            <span>
+              {isSampleWinner
+                ? `Cek Harga di ${result.winningMarketplaceName}`
+                : `Beli Termurah di ${result.winningMarketplaceName}`}
+            </span>
             <GoogleIcon name="arrow_forward" size={16} />
           </a>
         </div>

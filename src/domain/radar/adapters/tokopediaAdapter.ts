@@ -1,5 +1,6 @@
 import { MarketplaceAdapter, MarketplaceProductOffer } from '../types';
 import { generateMarketplaceMockCatalog } from '../mockCatalog';
+import { logger } from '@/lib/observability/logger';
 
 export class TokopediaAdapter implements MarketplaceAdapter {
   readonly marketplaceId = 'tokopedia';
@@ -14,7 +15,7 @@ export class TokopediaAdapter implements MarketplaceAdapter {
         const res = await this.fetchTokopediaAPI(keyword, clientId, clientSecret);
         if (res.length > 0) return res;
       } catch (err) {
-        console.warn('[TokopediaAdapter] Live API fetch failed, falling back to mock:', err);
+        logger.warn('radar.adapter_live_failed', { marketplace: 'tokopedia', error: String(err) });
       }
     }
 

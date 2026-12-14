@@ -1,4 +1,5 @@
 import { constructMetadata } from '@/lib/seo/metadata';
+import { FeeDataFreshness } from '@/components/seller/FeeDataFreshness';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { FaqAccordion } from '@/components/seo/FaqAccordion';
@@ -90,6 +91,8 @@ export default function TokopediaFeePage() {
           </Link>
         </div>
 
+        <FeeDataFreshness marketplaceId="tokopedia" />
+
         {/* Top Ad */}
         <AdSlot position="top" />
 
@@ -147,7 +150,7 @@ export default function TokopediaFeePage() {
                 <span className="font-display text-xs font-bold text-primary-900">{cat.name}</span>
                 <p className="mt-1 text-xs text-primary-500">{cat.description}</p>
                 <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-2 text-xs">
-                  <span className="text-primary-400">Tarif dasar rujukan:</span>
+                  <span className="text-primary-500">Tarif dasar rujukan:</span>
                   <span className="font-mono font-bold text-emerald-600">
                     {(cat.defaultAdminFeeRate * 100).toFixed(2)}%
                   </span>

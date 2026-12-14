@@ -2,6 +2,7 @@
 
 import { Suspense, useState, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { GoogleIcon } from '@/components/ui/Icon';
 
@@ -25,13 +26,13 @@ function HeaderSearchInput() {
   return (
     <form onSubmit={handleSubmit} className="flex-1 max-w-md mx-2 sm:mx-6">
       <div className="relative flex items-center h-10 w-full rounded-xl border border-stone-300 bg-stone-50 transition-all focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/10">
-        <GoogleIcon name="search" size={16} className="ml-3 text-stone-400 shrink-0" />
+        <GoogleIcon name="search" size={16} className="ml-3 text-stone-500 shrink-0" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari barang lain di 4 marketplace..."
-          className="w-full bg-transparent px-2.5 text-xs sm:text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none"
+          className="w-full bg-transparent px-2.5 text-xs sm:text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none"
         />
         <button
           type="submit"
@@ -61,7 +62,7 @@ function MobileModeDropdown({ isSeller }: { isSeller: boolean }) {
         <GoogleIcon
           name="expand_more"
           size={15}
-          className={`text-stone-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`text-stone-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -114,16 +115,19 @@ export function Header() {
         {/* Brand Logo & Switcher */}
         <div className="flex items-center gap-2 sm:gap-8 shrink-0">
           <Link href="/" className="group flex items-center gap-2 transition-opacity hover:opacity-90">
-            <img
+            <Image
               src="/logo-icon.png"
               alt="MarketplaceIntel Logo"
+              width={36}
+              height={36}
+              priority
               className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 object-contain transition-transform group-hover:scale-105"
             />
             <div className="flex flex-col">
               <span className="font-display text-sm font-bold tracking-tight text-primary-900 sm:text-lg">
                 Marketplace<span className="text-emerald-600">Intel</span>
               </span>
-              <span className="text-[9px] font-medium tracking-wide text-primary-500 uppercase sm:text-[10px]">
+              <span className="text-[11px] font-medium tracking-wide text-primary-500 uppercase sm:text-[11px]">
                 {isSeller ? 'Portal Penjual' : isSearch ? 'Katalog Radar' : 'Radar Harga'}
               </span>
             </div>

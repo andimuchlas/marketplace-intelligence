@@ -100,7 +100,7 @@ export function CostAnatomyBar({ result }: CostAnatomyBarProps) {
             <span className="font-mono font-bold text-primary-900 tabular-nums">
               {formatPercentage(seg.pct)}
             </span>
-            <span className="font-mono text-[11px] text-primary-400 tabular-nums">
+            <span className="font-mono text-[11px] text-primary-500 tabular-nums">
               ({formatRupiah(seg.amount)})
             </span>
           </div>

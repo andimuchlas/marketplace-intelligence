@@ -41,7 +41,7 @@
 
 ## 🛠️ Arsitektur & Teknologi
 
-* **Framework:** Next.js 14 (App Router, Server Components & Streaming SSR)
+* **Framework:** Next.js 15 + React 19 (App Router, Server Components & Streaming SSR)
 * **Language:** TypeScript 5 (Strict Mode)
 * **Styling:** Tailwind CSS, ReUI/shadcn tokens, Zero-emoji icon system (Google Material Symbols)
 * **Animations:** Framer Motion (CLS-safe transitions)
@@ -65,30 +65,46 @@ git clone https://github.com/andimuchlas/marketplace-intelegence.git
 # Masuk ke direktori
 cd marketplace-intelegence
 
-# Install dependensi
-npm install
-# atau
+# Install dependensi (proyek memakai bun; bun.lock adalah satu-satunya lockfile)
 bun install
 
-# Konfigurasi environment
+# Konfigurasi environment (lihat komentar di .env.example untuk variabel wajib)
 cp .env.example .env.local
 
+# Terapkan migrasi database (jika DATABASE_URL diisi)
+bun run db:migrate
+
 # Jalankan server pengembangan
-npm run dev
+bun run dev
 ```
 
 Buka [http://localhost:3000](http://localhost:3000) pada browser Anda.
 
-### Menjalankan Test Suite
+### Pemeriksaan Kualitas
 ```bash
-npm run test
+bun run typecheck      # TypeScript
+bun run lint           # ESLint (0 warning)
+bun run test           # Unit & route-handler test (Vitest)
+bun run build && bun run test:e2e   # Smoke test end-to-end (Playwright)
+bun run check:fee-data # Peringatan bila data tarif marketplace > 180 hari
 ```
+Semua pemeriksaan di atas juga dijalankan otomatis oleh GitHub Actions (`.github/workflows/ci.yml`).
 
 ### Build Produksi
 ```bash
-npm run build
-npm start
+bun run build
+bun run start
 ```
+
+### Variabel Environment Production (wajib)
+| Variabel | Fungsi |
+| :--- | :--- |
+| `ADMIN_SECRET_KEY` | Kunci login CMS `/admin/promos` (min. 16 karakter). Tanpa ini admin API nonaktif (503). |
+| `NEXT_PUBLIC_ADSENSE_SLOT_*` | ID unit iklan AdSense per posisi (top, in-content, bottom, sidebar). |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Email kontak publik di halaman Kontak & Kebijakan Privasi. |
+| `REDIS_URL` | Rate limit & cache lintas instance serverless. |
+| `CRON_SECRET` | Mengamankan cron harian pembersihan data analitik (`vercel.json`). |
+| `IP_HASH_SALT` | Salt hash IP di log audit admin. |
 
 ---
 

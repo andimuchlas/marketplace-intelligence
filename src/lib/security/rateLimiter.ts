@@ -1,5 +1,23 @@
 import { NextResponse } from 'next/server';
-import Redis from 'ioredis';
+import { getOptionalRedis } from '@/lib/redis';
+
+export type RateLimitAction = 'search' | 'click' | 'page' | 'login';
+
+/** Per-minute defaults, overridable via env. `page` = server-rendered /search views. */
+const DEFAULT_LIMITS: Record<RateLimitAction, () => number> = {
+  search: () => Number(process.env.RADAR_SEARCH_RATE_LIMIT_PER_MINUTE) || 20,
+  click: () => Number(process.env.RADAR_CLICK_RATE_LIMIT_PER_MINUTE) || 60,
+  page: () => Number(process.env.RADAR_PAGE_RATE_LIMIT_PER_MINUTE) || 30,
+  login: () => 5,
+};
+
+/** Window length per action; login attempts use a longer window to slow brute force. */
+const DEFAULT_WINDOWS: Record<RateLimitAction, number> = {
+  search: 60,
+  click: 60,
+  page: 60,
+  login: 15 * 60,
+};
 
 interface RateLimitConfig {
   limit: number;
@@ -18,80 +36,60 @@ interface MemoryBucket {
   resetAt: number;
 }
 
+/** Upper bound for in-memory buckets before expired entries are swept. */
+const MEMORY_SWEEP_THRESHOLD = 5_000;
+
 class RateLimiterService {
-  private redisClient: Redis | null = null;
-  private isRedisAvailable = false;
+  private redis = getOptionalRedis();
   private memoryBuckets = new Map<string, MemoryBucket>();
 
-  constructor() {
-    this.initRedis();
-  }
-
-  private initRedis() {
-    const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-    try {
-      this.redisClient = new Redis(redisUrl, {
-        connectTimeout: 2000,
-        maxRetriesPerRequest: 1,
-        retryStrategy: () => null,
-        lazyConnect: true,
-      });
-
-      this.redisClient
-        .connect()
-        .then(() => {
-          this.isRedisAvailable = true;
-        })
-        .catch(() => {
-          this.isRedisAvailable = false;
-        });
-
-      this.redisClient.on('error', () => {
-        this.isRedisAvailable = false;
-      });
-    } catch {
-      this.isRedisAvailable = false;
-    }
+  /** Drops expired buckets so the fallback map cannot grow without bound. */
+  private sweepExpired(now: number) {
+    if (this.memoryBuckets.size < MEMORY_SWEEP_THRESHOLD) return;
+    this.memoryBuckets.forEach((bucket, key) => {
+      if (now >= bucket.resetAt) this.memoryBuckets.delete(key);
+    });
   }
 
   async check(
     identifier: string,
-    action: 'search' | 'click' = 'search',
+    action: RateLimitAction = 'search',
     customConfig?: Partial<RateLimitConfig>
   ): Promise<RateLimitResult> {
-    const limit =
-      customConfig?.limit ??
-      (action === 'search'
-        ? Number(process.env.RADAR_SEARCH_RATE_LIMIT_PER_MINUTE) || 20
-        : Number(process.env.RADAR_CLICK_RATE_LIMIT_PER_MINUTE) || 60);
+    const limit = customConfig?.limit ?? DEFAULT_LIMITS[action]();
 
-    const windowSeconds = customConfig?.windowSeconds ?? 60;
+    const windowSeconds = customConfig?.windowSeconds ?? DEFAULT_WINDOWS[action];
     const key = `ratelimit:${action}:${identifier}`;
 
-    // 1. Try Redis Atomic Rate Limiting
-    if (this.isRedisAvailable && this.redisClient) {
+    // 1. Redis: INCR + EXPIRE NX in one MULTI so a crash between the two calls can
+    //    never leave a counter without a TTL (which would block an IP forever).
+    const { client } = this.redis;
+    if (client && this.redis.isAvailable()) {
       try {
-        const count = await this.redisClient.incr(key);
-        if (count === 1) {
-          await this.redisClient.expire(key, windowSeconds);
-        }
-        const ttl = await this.redisClient.ttl(key);
-        const resetSeconds = ttl > 0 ? ttl : windowSeconds;
-        const remaining = Math.max(0, limit - count);
+        const results = await client
+          .multi()
+          .incr(key)
+          .expire(key, windowSeconds, 'NX')
+          .ttl(key)
+          .exec();
+        if (!results || results.some(([err]) => err)) throw new Error('Redis MULTI failed');
 
+        const count = Number(results[0][1]);
+        const ttl = Number(results[2][1]);
         return {
           allowed: count <= limit,
           limit,
-          remaining,
-          resetSeconds,
+          remaining: Math.max(0, limit - count),
+          resetSeconds: ttl > 0 ? ttl : windowSeconds,
         };
       } catch {
-        this.isRedisAvailable = false;
+        this.redis.markUnavailable();
       }
     }
 
     // 2. In-Memory Fallback
     const now = Date.now();
+    this.sweepExpired(now);
     const bucket = this.memoryBuckets.get(key);
 
     if (!bucket || now >= bucket.resetAt) {
@@ -136,7 +134,7 @@ export function createRateLimitResponse(rateLimit: RateLimitResult): NextRespons
       success: false,
       error: 'TOO_MANY_REQUESTS',
       message:
-        'Terlalu banyak permintaan pencarian dalam waktu singkat. Silakan tunggu beberapa detik sebelum mencoba kembali.',
+        'Terlalu banyak permintaan dalam waktu singkat. Silakan tunggu beberapa detik sebelum mencoba kembali.',
       retryAfter: rateLimit.resetSeconds,
     },
     {

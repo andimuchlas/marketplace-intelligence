@@ -1,34 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { rateLimiter, createRateLimitResponse } from '@/lib/security/rateLimiter';
+import { getClientIp } from '@/lib/security/clientIp';
+import { parseAllowedRedirect } from '@/lib/security/redirectAllowlist';
 import { recordAffiliateClick } from '@/db';
 
 const ClickQuerySchema = z.object({
-  marketplace: z.string().min(1),
-  productId: z.string().min(1),
-  q: z.string().optional(),
-  targetUrl: z.string().url('URL tujuan tidak valid'),
+  marketplace: z.string().min(1).max(50),
+  productId: z.string().min(1).max(200),
+  q: z.string().max(200).optional(),
+  targetUrl: z.string().max(2048),
 });
 
 const PostBeaconSchema = z.object({
-  marketplace: z.string().min(1),
-  productId: z.string().min(1),
-  query: z.string().optional(),
+  marketplace: z.string().min(1).max(50),
+  productId: z.string().min(1).max(200),
+  query: z.string().max(200).optional(),
 });
 
+const BOT_UA_PATTERN =
+  /bot|crawler|spider|slurp|facebookexternalhit|headlesschrome|python|curl|wget|scanner|semrush|ahrefs|seobility|seoptimer|screaming/i;
+
 function isBotRequest(request: NextRequest): boolean {
-  const userAgent = request.headers.get('user-agent')?.toLowerCase() || '';
-  return /bot|crawler|spider|slurp|facebookexternalhit|headlesschrome|python|curl|wget|scanner|semrush|ahrefs|seobility|seoptimer|screaming/i.test(
-    userAgent
-  );
+  return BOT_UA_PATTERN.test(request.headers.get('user-agent') || '');
 }
 
 export async function GET(request: NextRequest) {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : '127.0.0.1';
-
-  // Rate limit: 60 clicks per minute per IP
-  const rateLimit = await rateLimiter.check(clientIp, 'click');
+  const rateLimit = await rateLimiter.check(getClientIp(request.headers), 'click');
   if (!rateLimit.allowed) {
     return createRateLimitResponse(rateLimit);
   }
@@ -42,37 +40,54 @@ export async function GET(request: NextRequest) {
   });
 
   if (!validation.success) {
-    return NextResponse.json(
-      { success: false, error: 'INVALID_CLICK_PARAMETERS' },
-      { status: 400 }
-    );
+    return NextResponse.json({ success: false, error: 'INVALID_CLICK_PARAMETERS' }, { status: 400 });
   }
 
   const { marketplace, productId, q, targetUrl } = validation.data;
 
-  // Filter out automated bot crawlers to protect DB and analytics integrity
-  if (!isBotRequest(request)) {
-    recordAffiliateClick(marketplace, productId, q);
+  // Only redirect to known marketplace domains; anything else would make this
+  // endpoint an open redirect usable for phishing under our domain.
+  const destination = parseAllowedRedirect(targetUrl);
+  if (!destination) {
+    return NextResponse.json({ success: false, error: 'TARGET_NOT_ALLOWED' }, { status: 400 });
   }
 
-  // Perform redirect with security and affiliate tracking attributes + noindex tag
-  const response = NextResponse.redirect(targetUrl, 302);
+  // Awaited on purpose: on serverless, un-awaited promises can be frozen once the
+  // response is sent, silently dropping the click. The insert is a single fast query
+  // and recordAffiliateClick never throws.
+  if (!isBotRequest(request)) {
+    await recordAffiliateClick(marketplace, productId, q);
+  }
+
+  const response = NextResponse.redirect(destination, 302);
   response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  response.headers.set('Cache-Control', 'no-store');
+  response.headers.set('Referrer-Policy', 'no-referrer-when-downgrade');
   return response;
 }
 
 export async function POST(request: NextRequest) {
+  const rateLimit = await rateLimiter.check(getClientIp(request.headers), 'click');
+  if (!rateLimit.allowed) {
+    return createRateLimitResponse(rateLimit);
+  }
+
+  let json: unknown;
   try {
-    const json = await request.json();
-    const validation = PostBeaconSchema.safeParse(json);
-
-    if (validation.success && !isBotRequest(request)) {
-      const { marketplace, productId, query } = validation.data;
-      recordAffiliateClick(marketplace, productId, query);
-    }
-
-    return NextResponse.json({ success: true });
+    json = await request.json();
   } catch {
     return NextResponse.json({ success: false }, { status: 400 });
   }
+
+  const validation = PostBeaconSchema.safeParse(json);
+  if (!validation.success) {
+    return NextResponse.json({ success: false }, { status: 400 });
+  }
+
+  if (!isBotRequest(request)) {
+    const { marketplace, productId, query } = validation.data;
+    await recordAffiliateClick(marketplace, productId, query);
+  }
+
+  return NextResponse.json({ success: true });
 }

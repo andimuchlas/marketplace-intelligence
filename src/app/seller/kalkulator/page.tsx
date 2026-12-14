@@ -63,9 +63,6 @@ export default function MarketplaceCalculatorPage() {
           </p>
         </section>
 
-        {/* Ad Slot Top */}
-        <AdSlot position="top" />
-
         {/* Master Calculator */}
         <MarketplaceCalculator
           initialMarketplaceId="shopee"

@@ -8,6 +8,13 @@
       "when": 1790240073619,
       "tag": "0000_hard_titanium_man",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797224595567,
+      "tag": "0001_analytics_indexes_and_audit_log",
+      "breakpoints": true
     }
   ]
 }

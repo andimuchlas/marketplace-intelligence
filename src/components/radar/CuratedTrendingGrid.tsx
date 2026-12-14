@@ -10,7 +10,7 @@ interface CuratedTrendingGridProps {
 
 export function CuratedTrendingGrid({ onSelectProduct }: CuratedTrendingGridProps) {
   return (
-    <div className="w-full">
+    <div id="trending" className="w-full scroll-mt-24">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary-500">
@@ -33,7 +33,7 @@ export function CuratedTrendingGrid({ onSelectProduct }: CuratedTrendingGridProp
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="rounded bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-primary-600">
+                <span className="rounded bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-primary-600">
                   {item.category}
                 </span>
                 <span className="inline-flex items-center text-[11px] font-bold text-emerald-700">
@@ -49,7 +49,7 @@ export function CuratedTrendingGrid({ onSelectProduct }: CuratedTrendingGridProp
 
             <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-2.5">
               <div>
-                <span className="text-[10px] text-primary-400">Mulai dari:</span>
+                <span className="text-[11px] text-primary-500">Mulai dari:</span>
                 <div className="font-mono text-xs font-bold text-primary-900 tabular-nums">
                   {formatRupiah(item.estimatedBasePrice)}
                 </div>

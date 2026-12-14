@@ -118,6 +118,7 @@ Dihitung via MarketplaceIntel.id`;
       <div className="mt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
         <div>
           <motion.div
+            data-testid="net-profit"
             key={result.netProfit}
             initial={{ opacity: 0.6, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -136,7 +137,7 @@ Dihitung via MarketplaceIntel.id`;
             >
               {isProfitable ? '↑' : '↓'} {formatPercentage(result.netMargin)} margin
             </span>
-            <span className="text-xs text-primary-400">•</span>
+            <span className="text-xs text-primary-500">•</span>
             <span className="text-xs text-primary-500">
               dari omzet {formatRupiah(result.sellingPrice)}
             </span>
@@ -152,7 +153,7 @@ Dihitung via MarketplaceIntel.id`;
           <div className="mt-0.5 font-mono text-sm font-bold text-primary-900 tabular-nums sm:text-base">
             {formatRupiah(result.breakEvenPrice)}
           </div>
-          <div className="text-[10px] text-primary-400">
+          <div className="text-[11px] text-primary-500">
             Titik impas agar modal & potongan tertutup
           </div>
         </div>
@@ -161,25 +162,25 @@ Dihitung via MarketplaceIntel.id`;
       {/* Summary Chips */}
       <div className="mt-6 grid grid-cols-2 gap-3 border-t border-stone-200/80 pt-4 sm:grid-cols-4">
         <div>
-          <span className="text-[10px] font-medium text-primary-500 uppercase">Modal Produk (HPP)</span>
+          <span className="text-[11px] font-medium text-primary-500 uppercase">Modal Produk (HPP)</span>
           <div className="font-mono text-sm font-semibold text-primary-900 tabular-nums">
             {formatRupiah(result.productCost)}
           </div>
         </div>
         <div>
-          <span className="text-[10px] font-medium text-primary-500 uppercase">Total Biaya Platform</span>
+          <span className="text-[11px] font-medium text-primary-500 uppercase">Total Biaya Platform</span>
           <div className="font-mono text-sm font-semibold text-primary-900 tabular-nums">
             {formatRupiah(result.totalMarketplaceFees + result.paymentFee)}
           </div>
         </div>
         <div>
-          <span className="text-[10px] font-medium text-primary-500 uppercase">Iklan & Promo</span>
+          <span className="text-[11px] font-medium text-primary-500 uppercase">Iklan & Promo</span>
           <div className="font-mono text-sm font-semibold text-primary-900 tabular-nums">
             {formatRupiah(result.operationalCosts.total + result.affiliateFee)}
           </div>
         </div>
         <div>
-          <span className="text-[10px] font-medium text-primary-500 uppercase">Tarif Potongan Efektif</span>
+          <span className="text-[11px] font-medium text-primary-500 uppercase">Tarif Potongan Efektif</span>
           <div className="font-mono text-sm font-semibold text-primary-900 tabular-nums">
             {formatPercentage(result.effectiveFeeRate)}
           </div>
@@ -229,7 +230,7 @@ Dihitung via MarketplaceIntel.id`;
                   >
                     {formatRupiah(p.profit)}
                   </div>
-                  <div className={`text-[10px] ${isCurrent ? 'text-stone-300' : 'text-primary-400'}`}>
+                  <div className={`text-[11px] ${isCurrent ? 'text-stone-300' : 'text-primary-500'}`}>
                     {formatPercentage(p.margin)} margin
                   </div>
                 </button>

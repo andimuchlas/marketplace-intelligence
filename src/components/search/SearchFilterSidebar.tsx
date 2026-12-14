@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { GoogleIcon } from '@/components/ui/Icon';
 import { MarketplaceIcon } from '@/components/ui/MarketplaceIcon';
+import { AdSlot } from '@/components/ads/AdSlot';
 
 export interface FilterState {
   marketplaces: string[];
@@ -127,7 +128,7 @@ export function SearchFilterSidebar({
                   <MarketplaceIcon id={item.id} size={14} />
                   <span className="font-medium group-hover:text-stone-900">{item.name}</span>
                 </div>
-                <span className="text-[11px] font-mono text-stone-400">({count})</span>
+                <span className="text-[11px] font-mono text-stone-500">({count})</span>
               </label>
             );
           })}
@@ -142,7 +143,7 @@ export function SearchFilterSidebar({
         <form onSubmit={handleApplyPrice} className="space-y-2">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <span className="absolute left-2.5 top-2 text-[10px] font-semibold text-stone-400">
+              <span className="absolute left-2.5 top-2 text-[11px] font-semibold text-stone-500">
                 Min
               </span>
               <input
@@ -153,9 +154,9 @@ export function SearchFilterSidebar({
                 className="w-full rounded-lg border border-stone-200 bg-white py-1.5 pl-9 pr-2 text-xs font-mono text-stone-800 placeholder:text-stone-300 focus:border-emerald-600 focus:outline-none"
               />
             </div>
-            <span className="text-stone-400">-</span>
+            <span className="text-stone-500">-</span>
             <div className="relative flex-1">
-              <span className="absolute left-2.5 top-2 text-[10px] font-semibold text-stone-400">
+              <span className="absolute left-2.5 top-2 text-[11px] font-semibold text-stone-500">
                 Max
               </span>
               <input
@@ -268,12 +269,22 @@ export function SearchFilterSidebar({
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0">
-        <div className="sticky top-20 rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
+      {/* Desktop Sidebar. `self-stretch` makes the column as tall as the product grid;
+          without it (parent uses items-start) `sticky` has no room to stick. */}
+      <div className="hidden w-64 shrink-0 self-stretch lg:block">
+        <aside
+          aria-label="Filter Pencarian"
+          className="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs"
+        >
           {content}
+        </aside>
+
+        {/* Sidebar ad follows the reader while the filters stay at the top.
+            Clear separation from the filter controls avoids accidental clicks. */}
+        <div className="sticky top-20 mt-6">
+          <AdSlot position="sidebar" className="my-0" />
         </div>
-      </aside>
+      </div>
 
       {/* Mobile Drawer / Slide-Over */}
       {isOpenMobile && (

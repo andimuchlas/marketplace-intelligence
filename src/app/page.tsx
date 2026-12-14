@@ -1,3 +1,4 @@
+import { serializeJsonLd } from '@/lib/seo/jsonLd';
 import type { Metadata } from 'next';
 import { radarAggregator } from '@/domain/radar/radarAggregator';
 import { RadarClientContainer } from '@/components/radar/RadarClientContainer';
@@ -7,7 +8,7 @@ import { GoogleIcon } from '@/components/ui/Icon';
 export const metadata: Metadata = {
   title: 'Radar Harga: Bandingkan Harga Shopee, Tokopedia, TikTok',
   description:
-    'Bandingkan harga barang live di Shopee, Tokopedia, TikTok Shop & Lazada. Cari toko termurah, cek selisih diskon, dan hemat belanja online.',
+    'Bandingkan harga barang di Shopee, Tokopedia, TikTok Shop & Lazada. Cari toko termurah, cek selisih diskon, dan hemat belanja online.',
   keywords: [
     'radar harga marketplace',
     'bandingkan harga shopee tokopedia',
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Radar Harga: Bandingkan Harga Shopee, Tokopedia, TikTok',
     description:
-      'Bandingkan harga barang live di Shopee, Tokopedia, TikTok Shop & Lazada. Cari toko termurah, cek selisih diskon, dan hemat belanja online.',
+      'Bandingkan harga barang di Shopee, Tokopedia, TikTok Shop & Lazada. Cari toko termurah, cek selisih diskon, dan hemat belanja online.',
     url: 'https://www.radarharga.shop',
     type: 'website',
   },
@@ -52,7 +53,7 @@ export default async function HomePage() {
         url: 'https://www.radarharga.shop',
         name: 'Radar Harga',
         description:
-          'Bandingkan harga barang live di Shopee, Tokopedia, TikTok Shop & Lazada.',
+          'Bandingkan harga barang di Shopee, Tokopedia, TikTok Shop & Lazada.',
         publisher: { '@id': 'https://www.radarharga.shop/#organization' },
       },
       {
@@ -62,7 +63,7 @@ export default async function HomePage() {
         name: 'Radar Harga: Bandingkan Harga Shopee, Tokopedia, TikTok',
         isPartOf: { '@id': 'https://www.radarharga.shop/#website' },
         description:
-          'Bandingkan harga barang live di Shopee, Tokopedia, TikTok Shop & Lazada. Cari toko termurah, cek selisih diskon, dan hemat belanja online.',
+          'Bandingkan harga barang di Shopee, Tokopedia, TikTok Shop & Lazada. Cari toko termurah, cek selisih diskon, dan hemat belanja online.',
         mainEntity: {
           '@type': 'FAQPage',
           mainEntity: [
@@ -92,22 +93,17 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <div className="bg-canvas py-8 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Top Banner Ad Zone */}
-          <div className="mb-8 flex justify-center">
-            <AdSlot position="top" />
-          </div>
-
           {/* Hero Section (Consumer Focused) */}
           <div className="mb-8 text-center sm:text-left">
             <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 py-1 shadow-subtle">
               <GoogleIcon name="radar" size={15} className="text-emerald-600 animate-pulse" />
               <span className="text-xs font-semibold text-primary-800">
-                Radar Harga Multi-Marketplace 2025
+                Radar Harga Multi-Marketplace
               </span>
             </div>
 
@@ -147,10 +143,10 @@ export default async function HomePage() {
                 <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-subtle">
                   <GoogleIcon name="bolt" size={20} filled className="text-amber-600" />
                   <h3 className="mt-3 font-display text-sm font-bold text-primary-900">
-                    Katalog Real-Time
+                    Empat Marketplace, Satu Layar
                   </h3>
                   <p className="mt-1.5 text-xs text-primary-600 leading-relaxed">
-                    Data harga disajikan secara cepat dan terpadu untuk menyajikan perbandingan akurat dengan waktu tunggu sangat singkat.
+                    Penawaran dari Shopee, Tokopedia, TikTok Shop, dan Lazada disusun berdampingan. Selalu cek ulang harga akhir di aplikasi marketplace sebelum membayar.
                   </p>
                 </div>
 

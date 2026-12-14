@@ -407,52 +407,71 @@ function parseSoldCount(soldStr: string): number {
   return parseInt(clean.replace(/[^0-9]/g, ''), 10) || 800;
 }
 
-function findShopeeAffiliateMatches(keyword: string, maxCount: number): MarketplaceProductOffer[] {
-  const tokens = keyword.toLowerCase().split(/\s+/).filter((t) => t.length >= 2);
-  if (tokens.length === 0) return [];
+/** Lowercase alphanumeric tokens: "iPhone 15 (128GB)" -> ["iphone", "15", "128gb"]. */
+function tokenize(text: string): string[] {
+  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+/**
+ * A query token matches a product-name token when it is equal, or (for words of
+ * 4+ characters) a prefix of it, e.g. "sepatu" matches "sepatunya".
+ * Short tokens such as "15" must match exactly, so "15" no longer matches "150".
+ */
+function tokenMatches(queryToken: string, nameTokens: string[]): boolean {
+  return nameTokens.some(
+    (nameToken) =>
+      nameToken === queryToken || (queryToken.length >= 4 && nameToken.startsWith(queryToken))
+  );
+}
+
+/**
+ * Finds affiliate catalog products relevant to the keyword.
+ *
+ * EVERY query token must appear in the product name. The previous scoring summed
+ * partial substring hits across name, category and shop, so "iPhone 15 128GB"
+ * matched a Rp 110.500 motorcycle handgrip (and an electric scooter) via "15";
+ * that accessory then won "Paling Termurah" with a fake "hemat Rp 13 juta".
+ */
+export function findShopeeAffiliateMatches(
+  keyword: string,
+  maxCount: number
+): MarketplaceProductOffer[] {
+  const queryTokens = Array.from(new Set(tokenize(keyword))).filter((t) => t.length >= 2);
+  if (queryTokens.length === 0) return [];
 
   const catalog = shopeeAffiliateCatalog as ShopeeCatalogItem[];
 
-  const scored = catalog
-    .map((item) => {
-      const nameLower = item.name.toLowerCase();
-      const catLower = item.category.toLowerCase();
-      const shopLower = item.shop.toLowerCase();
-      let score = 0;
-
-      for (const token of tokens) {
-        if (nameLower.includes(token)) score += 10;
-        if (catLower.includes(token)) score += 5;
-        if (shopLower.includes(token)) score += 3;
-      }
-
-      return { item, score };
+  const matches = catalog
+    .filter((item) => {
+      const nameTokens = tokenize(item.name);
+      return queryTokens.every((token) => tokenMatches(token, nameTokens));
     })
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || b.item.commPct - a.item.commPct);
+    .sort((a, b) => b.commPct - a.commPct);
 
-  return scored.slice(0, maxCount).map(({ item }, index) => {
-    const originalPrice =
-      Math.round((item.price * (1 + (item.commPct / 100) * 1.5)) / 100) * 100 ||
-      Math.round(item.price * 1.25);
-    const discountPct = Math.min(Math.max(Math.round(item.commPct * 2), 10), 60);
-
+  return matches.slice(0, maxCount).map((item) => {
+    const shopLower = item.shop.toLowerCase();
     return {
       marketplaceId: 'shopee' as MarketplaceId,
       marketplaceName: 'Shopee',
       productId: `shopee-aff-${item.id}`,
       title: item.name,
-      originalPrice,
+      // The catalog has no real "before discount" price. Showing a strikethrough
+      // price derived from the affiliate commission would be a fake reference price,
+      // so the original price equals the current price and no discount is claimed.
+      originalPrice: item.price,
       currentPrice: item.price,
-      discountPercentage: discountPct,
-      rating: Math.round((4.8 + (index % 3) * 0.1) * 10) / 10,
+      discountPercentage: 0,
+      // The catalog export has no rating: show none rather than invent one.
+      rating: null,
       totalSold: parseSoldCount(item.sold),
       shopName: item.shop,
       shopCity: 'Jakarta',
-      isOfficialStore: item.commPct >= 10,
+      // Only claim "official" when the shop name says so (previously: commission >= 10%).
+      isOfficialStore: /official|mall|store resmi/.test(shopLower),
       imageUrl: item.imageUrl,
       affiliateUrl: item.affiliateUrl,
       isLowestPrice: false,
+      dataSource: 'catalog' as const,
     };
   });
 }
@@ -500,6 +519,7 @@ export function generateMarketplaceMockCatalog(
           imageUrl,
           affiliateUrl: urlBuilder(keyword),
           isLowestPrice: false,
+          dataSource: 'sample' as const,
         };
       });
 
@@ -530,6 +550,7 @@ export function generateMarketplaceMockCatalog(
       imageUrl,
       affiliateUrl: urlBuilder(keyword),
       isLowestPrice: false,
+      dataSource: 'sample' as const,
     };
   });
 }

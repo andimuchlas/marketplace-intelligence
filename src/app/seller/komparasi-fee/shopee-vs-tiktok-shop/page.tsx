@@ -53,7 +53,7 @@ export default function ShopeeVsTikTokShopPage() {
         <section className="mb-8">
           <div className="flex items-center gap-2">
             <MarketplaceIcon id="shopee" size={18} withBackground />
-            <span className="text-xs font-bold text-stone-400">VS</span>
+            <span className="text-xs font-bold text-stone-500">VS</span>
             <MarketplaceIcon id="tiktok-shop" size={18} withBackground />
             <span className="text-xs font-bold uppercase tracking-wider text-stone-900">
               Pertarungan Live Commerce
@@ -68,9 +68,6 @@ export default function ShopeeVsTikTokShopPage() {
             shopping mempengaruhi laba bersih Anda.
           </p>
         </section>
-
-        {/* Top Ad */}
-        <AdSlot position="top" />
 
         {/* Live Matrix */}
         <ComparisonMatrix initialPrice={90000} initialCost={45000} showInputs={true} />

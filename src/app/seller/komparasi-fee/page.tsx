@@ -59,9 +59,6 @@ export default function CompareLandingPage() {
           </p>
         </section>
 
-        {/* Top Ad */}
-        <AdSlot position="top" />
-
         {/* 4-Way Comparison Matrix with Interactive Inputs */}
         <ComparisonMatrix initialPrice={100000} initialCost={60000} showInputs={true} />
 
@@ -84,7 +81,7 @@ export default function CompareLandingPage() {
             >
               <div className="flex items-center gap-2 text-lg">
                 <MarketplaceIcon id="shopee" size={18} withBackground />
-                <span className="text-xs font-bold text-stone-400">VS</span>
+                <span className="text-xs font-bold text-stone-500">VS</span>
                 <MarketplaceIcon id="tokopedia" size={18} withBackground />
               </div>
               <h3 className="mt-3 font-display text-base font-bold text-primary-900 group-hover:text-emerald-700">
@@ -105,7 +102,7 @@ export default function CompareLandingPage() {
             >
               <div className="flex items-center gap-2 text-lg">
                 <MarketplaceIcon id="shopee" size={18} withBackground />
-                <span className="text-xs font-bold text-stone-400">VS</span>
+                <span className="text-xs font-bold text-stone-500">VS</span>
                 <MarketplaceIcon id="tiktok-shop" size={18} withBackground />
               </div>
               <h3 className="mt-3 font-display text-base font-bold text-primary-900 group-hover:text-stone-900">
@@ -126,7 +123,7 @@ export default function CompareLandingPage() {
             >
               <div className="flex items-center gap-2 text-lg">
                 <MarketplaceIcon id="tokopedia" size={18} withBackground />
-                <span className="text-xs font-bold text-stone-400">VS</span>
+                <span className="text-xs font-bold text-stone-500">VS</span>
                 <MarketplaceIcon id="tiktok-shop" size={18} withBackground />
               </div>
               <h3 className="mt-3 font-display text-base font-bold text-primary-900 group-hover:text-emerald-700">

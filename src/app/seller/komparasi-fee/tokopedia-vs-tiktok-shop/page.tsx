@@ -53,7 +53,7 @@ export default function TokopediaVsTikTokShopPage() {
         <section className="mb-8">
           <div className="flex items-center gap-2">
             <MarketplaceIcon id="tokopedia" size={18} withBackground />
-            <span className="text-xs font-bold text-stone-400">VS</span>
+            <span className="text-xs font-bold text-stone-500">VS</span>
             <MarketplaceIcon id="tiktok-shop" size={18} withBackground />
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
               Sinergi & Komparasi Ekosistem
@@ -68,9 +68,6 @@ export default function TokopediaVsTikTokShopPage() {
             secara langsung.
           </p>
         </section>
-
-        {/* Top Ad */}
-        <AdSlot position="top" />
 
         {/* Live Matrix */}
         <ComparisonMatrix initialPrice={110000} initialCost={65000} showInputs={true} />

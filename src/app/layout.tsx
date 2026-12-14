@@ -5,7 +5,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { siteConfig } from '@/config/site';
 import { Toaster } from '@/components/ui/Toast';
-import Script from 'next/script';
+import { ADS_CONFIG } from '@/config/ads';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     type: 'website',
   },
   other: {
-    'google-adsense-account': 'ca-pub-2244563747369803',
+    'google-adsense-account': ADS_CONFIG.clientId,
   },
 };
 
@@ -76,11 +76,15 @@ export default function RootLayout({
       className={`${fontDisplay.variable} ${fontBody.variable} ${fontMono.variable} scroll-smooth`}
     >
       <head>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2244563747369803"
-          crossOrigin="anonymous"
-        />
+        {/* The only place adsbygoogle.js is loaded (AdSlot units reuse it). A plain
+            <script> in <head> keeps it visible to the AdSense verification crawler. */}
+        {ADS_CONFIG.enabled && (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_CONFIG.clientId}`}
+            crossOrigin="anonymous"
+          />
+        )}
       </head>
       <body className="min-h-screen bg-canvas font-body text-primary-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
         <div className="flex min-h-screen flex-col">

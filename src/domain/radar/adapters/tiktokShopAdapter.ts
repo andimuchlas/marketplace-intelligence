@@ -1,5 +1,6 @@
 import { MarketplaceAdapter, MarketplaceProductOffer } from '../types';
 import { generateMarketplaceMockCatalog } from '../mockCatalog';
+import { logger } from '@/lib/observability/logger';
 
 export class TikTokShopAdapter implements MarketplaceAdapter {
   readonly marketplaceId = 'tiktok-shop';
@@ -14,7 +15,7 @@ export class TikTokShopAdapter implements MarketplaceAdapter {
         const res = await this.fetchTikTokAPI(keyword, appKey, accessToken);
         if (res.length > 0) return res;
       } catch (err) {
-        console.warn('[TikTokShopAdapter] Live API fetch failed, falling back to mock:', err);
+        logger.warn('radar.adapter_live_failed', { marketplace: 'tiktok-shop', error: String(err) });
       }
     }
 
@@ -53,14 +54,15 @@ export class TikTokShopAdapter implements MarketplaceAdapter {
       originalPrice: Math.round(item.original_price?.amount || item.price?.amount),
       currentPrice: Math.round(item.price?.amount),
       discountPercentage: 10,
-      rating: Number(item.rating) || 4.7,
-      totalSold: Number(item.sales) || 850,
-      shopName: item.seller_name || 'TikTok Verified Creator Shop',
-      shopCity: 'Jakarta Selatan',
-      isOfficialStore: true,
+      rating: Number(item.rating) || null,
+      totalSold: Number(item.sales) || 0,
+      shopName: item.seller_name || 'Toko TikTok Shop',
+      shopCity: undefined,
+      isOfficialStore: false,
       imageUrl: item.cover_image || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300',
       affiliateUrl: item.affiliate_url || `https://shop.tiktok.com/search?q=${encodeURIComponent(keyword)}`,
       isLowestPrice: false,
+      dataSource: 'live' as const,
     }));
   }
 

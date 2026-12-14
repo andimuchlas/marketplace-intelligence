@@ -54,47 +54,20 @@ export default function AdminPromosPage() {
   const [formSortOrder, setFormSortOrder] = useState('0');
   const [formIsActive, setFormIsActive] = useState(true);
 
-  // Check saved admin key on mount
-  useEffect(() => {
-    const savedKey = localStorage.getItem('marketintel_admin_key');
-    if (savedKey) {
-      setAdminKey(savedKey);
-      verifyKey(savedKey);
-    }
-  }, []);
-
-  const verifyKey = async (key: string) => {
-    setIsVerifying(true);
-    setAuthError('');
-    try {
-      const res = await fetch('/api/admin/promotions', {
-        headers: { Authorization: `Bearer ${key}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setIsAuthenticated(true);
-        localStorage.setItem('marketintel_admin_key', key);
-        setPromotions(data.promotions || []);
-      } else {
-        setIsAuthenticated(false);
-        setAuthError('Kunci admin tidak valid. Silakan cek kembali.');
-        localStorage.removeItem('marketintel_admin_key');
-      }
-    } catch {
-      setAuthError('Gagal menghubungi server verifikasi admin.');
-    } finally {
-      setIsVerifying(false);
-    }
-  };
-
+  /**
+   * Authentication uses an httpOnly session cookie set by /api/admin/session.
+   * The admin key is only held in component state while typing and is never
+   * persisted in browser storage, so it cannot be read by injected scripts later.
+   */
   const loadPromotions = useCallback(async () => {
-    if (!adminKey) return;
     setIsLoading(true);
     setActionError('');
     try {
-      const res = await fetch('/api/admin/promotions', {
-        headers: { Authorization: `Bearer ${adminKey}` },
-      });
+      const res = await fetch('/api/admin/promotions', { cache: 'no-store' });
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setPromotions(data.promotions || []);
@@ -106,13 +79,62 @@ export default function AdminPromosPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [adminKey]);
+  }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('marketintel_admin_key');
-    setIsAuthenticated(false);
-    setAdminKey('');
-    setPromotions([]);
+  // Restore an existing session on mount
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/session', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.authenticated) {
+          setIsAuthenticated(true);
+          loadPromotions();
+        } else if (data.configured === false) {
+          setAuthError('Admin belum dikonfigurasi di server (ADMIN_SECRET_KEY).');
+        }
+      } catch {
+        // Stay on the login screen
+      }
+    })();
+  }, [loadPromotions]);
+
+  const verifyKey = async (key: string) => {
+    setIsVerifying(true);
+    setAuthError('');
+    try {
+      const res = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key }),
+      });
+      if (res.ok) {
+        setAdminKey(''); // drop the key from memory once exchanged for a session
+        setIsAuthenticated(true);
+        await loadPromotions();
+      } else if (res.status === 429) {
+        setAuthError('Terlalu banyak percobaan login. Coba lagi dalam 15 menit.');
+      } else if (res.status === 503) {
+        setAuthError('Admin belum dikonfigurasi di server (ADMIN_SECRET_KEY).');
+      } else {
+        setIsAuthenticated(false);
+        setAuthError('Kunci admin tidak valid. Silakan cek kembali.');
+      }
+    } catch {
+      setAuthError('Gagal menghubungi server verifikasi admin.');
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/session', { method: 'DELETE' });
+    } finally {
+      setIsAuthenticated(false);
+      setAdminKey('');
+      setPromotions([]);
+    }
   };
 
   const openCreateModal = () => {
@@ -185,7 +207,6 @@ export default function AdminPromosPage() {
         method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminKey}`,
         },
         body: JSON.stringify(payload),
       });
@@ -211,7 +232,6 @@ export default function AdminPromosPage() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminKey}`,
         },
         body: JSON.stringify({
           id: promo.id,
@@ -239,7 +259,6 @@ export default function AdminPromosPage() {
     try {
       const res = await fetch(`/api/admin/promotions?id=${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${adminKey}` },
       });
 
       if (res.ok) {
@@ -447,7 +466,7 @@ export default function AdminPromosPage() {
         <div className="mt-6 space-y-4">
           {filteredPromos.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center">
-              <Layers className="mx-auto h-8 w-8 text-stone-400" />
+              <Layers className="mx-auto h-8 w-8 text-stone-500" />
               <h3 className="mt-2 text-sm font-bold text-primary-900">
                 Belum ada promosi di database
               </h3>
@@ -466,25 +485,28 @@ export default function AdminPromosPage() {
                 {/* Left: Thumbnail & Details */}
                 <div className="flex items-start gap-4 min-w-0">
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
+                    {/* Admin-provided URLs can be on any host; this is an internal page. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={promo.imageUrl}
                       alt={promo.title}
+                      loading="lazy"
                       className="h-full w-full object-cover"
                     />
                   </div>
 
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-semibold text-primary-800">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-semibold text-primary-800">
                         <MarketplaceIcon id={promo.marketplace} size={12} />
                         <span className="capitalize">{promo.marketplace.replace('-', ' ')}</span>
                       </span>
 
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200/60">
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200/60">
                         {promo.badge}
                       </span>
 
-                      <span className="text-[10px] font-medium text-stone-400 uppercase">
+                      <span className="text-[11px] font-medium text-stone-500 uppercase">
                         {promo.type === 'campaign_banner' ? 'Event Banner' : 'Product Spotlight'}
                       </span>
                     </div>
@@ -505,12 +527,12 @@ export default function AdminPromosPage() {
                           {formatRupiah(promo.dealPrice)}
                         </span>
                         {promo.originalPrice && (
-                          <span className="text-[11px] text-stone-400 line-through">
+                          <span className="text-[11px] text-stone-500 line-through">
                             {formatRupiah(promo.originalPrice)}
                           </span>
                         )}
                         {promo.discountPercent && (
-                          <span className="text-[10px] font-semibold text-rose-600">
+                          <span className="text-[11px] font-semibold text-rose-600">
                             (-{promo.discountPercent}%)
                           </span>
                         )}
@@ -591,7 +613,7 @@ export default function AdminPromosPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                  className="rounded-lg p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-700"
                 >
                   &times;
                 </button>

@@ -53,7 +53,7 @@ export default function ShopeeVsTokopediaPage() {
         <section className="mb-8">
           <div className="flex items-center gap-2">
             <MarketplaceIcon id="shopee" size={18} withBackground />
-            <span className="text-xs font-bold text-stone-400">VS</span>
+            <span className="text-xs font-bold text-stone-500">VS</span>
             <MarketplaceIcon id="tokopedia" size={18} withBackground />
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
               Analisis Komparasi Head-to-Head
@@ -68,9 +68,6 @@ export default function ShopeeVsTokopediaPage() {
             melihat selisih margin keuntungan pada produk Anda.
           </p>
         </section>
-
-        {/* Top Ad */}
-        <AdSlot position="top" />
 
         {/* Live Matrix */}
         <ComparisonMatrix initialPrice={100000} initialCost={60000} showInputs={true} />

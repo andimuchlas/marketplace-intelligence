@@ -33,7 +33,9 @@ export function constructMetadata({
   ];
 
   return {
-    title: fullTitle,
+    // The root layout's title.template already appends " | Radar Harga";
+    // passing fullTitle here produced "… | Radar Harga | Radar Harga".
+    title,
     description,
     keywords: [...keywords, ...defaultKeywords],
     authors: [{ name: siteConfig.author }],

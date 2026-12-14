@@ -26,6 +26,7 @@ describe('Radar Domain & Aggregator', () => {
           imageUrl: 'https://example.com/1.jpg',
           affiliateUrl: 'https://shopee.co.id/item',
           isLowestPrice: false,
+          dataSource: 'live',
         },
         {
           marketplaceId: 'tokopedia',
@@ -41,6 +42,7 @@ describe('Radar Domain & Aggregator', () => {
           imageUrl: 'https://example.com/2.jpg',
           affiliateUrl: 'https://tokopedia.com/item',
           isLowestPrice: false,
+          dataSource: 'live',
         },
         {
           marketplaceId: 'tiktok-shop',
@@ -56,6 +58,7 @@ describe('Radar Domain & Aggregator', () => {
           imageUrl: 'https://example.com/3.jpg',
           affiliateUrl: 'https://tiktok.com/item',
           isLowestPrice: false,
+          dataSource: 'live',
         },
       ];
 
@@ -102,6 +105,7 @@ describe('Radar Domain & Aggregator', () => {
           imageUrl: '',
           affiliateUrl: '',
           isLowestPrice: false,
+          dataSource: 'live',
         },
       ];
 
@@ -127,6 +131,7 @@ describe('Radar Domain & Aggregator', () => {
           imageUrl: '',
           affiliateUrl: '',
           isLowestPrice: false,
+          dataSource: 'live',
         },
       ];
 
@@ -160,7 +165,10 @@ describe('Radar Domain & Aggregator', () => {
       expect(shopeeOffers[0].marketplaceId).toBe('shopee');
       expect(shopeeOffers[0].currentPrice).toBeGreaterThan(0);
       expect(shopeeOffers[0].shopCity).toBeDefined();
-      expect(shopeeOffers[0].rating).toBeGreaterThanOrEqual(4.0);
+      // Ratings are never invented: catalog items have none (null), sample items do.
+      const rating = shopeeOffers[0].rating;
+      if (rating !== null) expect(rating).toBeGreaterThanOrEqual(1.0);
+      expect(shopeeOffers.every((o) => ['catalog', 'sample'].includes(o.dataSource))).toBe(true);
     });
 
     it('prioritizes real Shopee affiliate links for matching keywords from catalog', async () => {
@@ -170,5 +178,33 @@ describe('Radar Domain & Aggregator', () => {
       expect(shopeeOffers[0].affiliateUrl).toMatch(/^https:\/\/s\.shopee\.co\.id\//);
       expect(shopeeOffers[0].productId).toMatch(/^shopee-aff-/);
     });
+  });
+});
+
+describe('findShopeeAffiliateMatches relevance', () => {
+  it('does not match unrelated products on a partial number token', async () => {
+    const { findShopeeAffiliateMatches } = await import('@/domain/radar/mockCatalog');
+    const matches = findShopeeAffiliateMatches('iPhone 15 128GB', 6);
+    // Previously returned a motorcycle handgrip and an electric scooter via "15".
+    for (const m of matches) {
+      expect(m.title.toLowerCase()).toContain('iphone');
+    }
+  });
+
+  it('requires every query word to appear in the product name', async () => {
+    const { findShopeeAffiliateMatches } = await import('@/domain/radar/mockCatalog');
+    const matches = findShopeeAffiliateMatches('sandal', 6);
+    expect(matches.length).toBeGreaterThan(0);
+    for (const m of matches) {
+      expect(m.title.toLowerCase()).toMatch(/sandal/);
+    }
+  });
+
+  it('never claims a fabricated discount for catalog items', async () => {
+    const { findShopeeAffiliateMatches } = await import('@/domain/radar/mockCatalog');
+    for (const m of findShopeeAffiliateMatches('sandal', 6)) {
+      expect(m.originalPrice).toBe(m.currentPrice);
+      expect(m.discountPercentage).toBe(0);
+    }
   });
 });

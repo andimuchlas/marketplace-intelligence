@@ -60,7 +60,7 @@ export function FeeBreakdownDrawer({ result, marketplaceName }: FeeBreakdownDraw
             <div className="mt-6 divide-y divide-stone-100 border-t border-stone-200 pt-4">
               {/* Marketplace Fees */}
               <div className="py-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-500">
                   1. Biaya Layanan Platform & Administrasi
                 </span>
                 <div className="mt-2 space-y-2">
@@ -71,7 +71,7 @@ export function FeeBreakdownDrawer({ result, marketplaceName }: FeeBreakdownDraw
                         <div className="flex flex-col">
                           <span className="font-medium text-primary-800">{fee.name}</span>
                           {fee.description && (
-                            <span className="text-[11px] text-primary-400">{fee.description}</span>
+                            <span className="text-[11px] text-primary-500">{fee.description}</span>
                           )}
                         </div>
                         <div className="text-right">
@@ -79,7 +79,7 @@ export function FeeBreakdownDrawer({ result, marketplaceName }: FeeBreakdownDraw
                             {formatRupiah(fee.calculatedAmount)}
                           </span>
                           {fee.rate > 0 && (
-                            <div className="text-[10px] text-primary-400">
+                            <div className="text-[11px] text-primary-500">
                               ({formatPercentage(fee.rate * 100)})
                             </div>
                           )}
@@ -91,13 +91,13 @@ export function FeeBreakdownDrawer({ result, marketplaceName }: FeeBreakdownDraw
 
               {/* Payment Processing Fee */}
               <div className="py-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-500">
                   2. Biaya Transaksi & Pembayaran
                 </span>
                 <div className="mt-2 flex items-start justify-between text-xs sm:text-sm">
                   <div className="flex flex-col">
                     <span className="font-medium text-primary-800">Biaya Gerbang Pembayaran / Handling</span>
-                    <span className="text-[11px] text-primary-400">
+                    <span className="text-[11px] text-primary-500">
                       Biaya pemrosesan metode bayar (transfer bank, e-wallet, COD)
                     </span>
                   </div>
@@ -109,7 +109,7 @@ export function FeeBreakdownDrawer({ result, marketplaceName }: FeeBreakdownDraw
 
               {/* Affiliate & Marketing */}
               <div className="py-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-500">
                   3. Pemasaran, Affiliate & Operasional
                 </span>
                 <div className="mt-2 space-y-2">
@@ -148,7 +148,7 @@ export function FeeBreakdownDrawer({ result, marketplaceName }: FeeBreakdownDraw
                     </div>
                   )}
                   {result.affiliateFee === 0 && result.operationalCosts.total === 0 && (
-                    <div className="text-xs italic text-primary-400">
+                    <div className="text-xs italic text-primary-500">
                       Tidak ada biaya iklan atau komisi affiliate yang dimasukkan.
                     </div>
                   )}
@@ -160,7 +160,7 @@ export function FeeBreakdownDrawer({ result, marketplaceName }: FeeBreakdownDraw
                 <div className="flex items-start justify-between text-xs sm:text-sm">
                   <div className="flex flex-col">
                     <span className="font-semibold text-primary-900">Modal Pokok Produk (HPP / COGS)</span>
-                    <span className="text-[11px] text-primary-400">Biaya produksi atau modal kulakan</span>
+                    <span className="text-[11px] text-primary-500">Biaya produksi atau modal kulakan</span>
                   </div>
                   <span className="font-mono font-bold text-primary-900 tabular-nums">
                     {formatRupiah(result.productCost)}

@@ -5,6 +5,7 @@ import { tokopediaAdapter } from './adapters/tokopediaAdapter';
 import { lazadaAdapter } from './adapters/lazadaAdapter';
 import { normalizeRadarOffers } from './normalizer';
 import { radarCache } from './cache';
+import { logger } from '@/lib/observability/logger';
 
 export class RadarAggregator {
   private adapters = [shopeeAdapter, tiktokShopAdapter, tokopediaAdapter, lazadaAdapter];
@@ -37,7 +38,10 @@ export class RadarAggregator {
       if (result.status === 'fulfilled') {
         collectedOffers.push(...result.value);
       } else {
-        console.warn(`[RadarAggregator] Adapter ${this.adapters[idx].marketplaceName} failed:`, result.reason);
+        logger.warn('radar.adapter_failed', {
+          marketplace: this.adapters[idx].marketplaceId,
+          error: String(result.reason),
+        });
       }
     });
 

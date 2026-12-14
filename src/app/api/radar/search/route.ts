@@ -2,21 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { radarAggregator } from '@/domain/radar/radarAggregator';
 import { rateLimiter, createRateLimitResponse, applyRateLimitHeaders } from '@/lib/security/rateLimiter';
+import { getClientIp } from '@/lib/security/clientIp';
 import { recordSearchQuery, recordPriceSnapshots } from '@/db';
+import { logger } from '@/lib/observability/logger';
 
 const SearchQuerySchema = z.object({
   q: z
-    .string({ required_error: 'Query pencarian diperlukan' })
+    .string({ error: 'Query pencarian diperlukan' })
     .trim()
     .min(2, 'Kata kunci minimal 2 karakter')
     .max(100, 'Kata kunci maksimal 100 karakter'),
-  skipCache: z.boolean().optional(),
 });
 
 export async function GET(request: NextRequest) {
-  // 1. Resolve client IP for Rate Limiting
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : '127.0.0.1';
+  // 1. Resolve client IP for Rate Limiting (spoof-resistant, see getClientIp)
+  const clientIp = getClientIp(request.headers);
 
   // 2. Enforce Rate Limit (Max 20 requests per minute per IP)
   const rateLimit = await rateLimiter.check(clientIp, 'search');
@@ -25,13 +25,10 @@ export async function GET(request: NextRequest) {
   }
 
   // 3. Validate query parameter
-  const url = new URL(request.url);
-  const rawQ = url.searchParams.get('q') || request.nextUrl?.searchParams?.get('q') || '';
-  const rawSkipCache = url.searchParams.get('skipCache') === 'true';
-
+  // Note: there is deliberately no public `skipCache` switch: letting anonymous
+  // callers bypass the cache would let them hammer the upstream marketplace APIs.
   const validation = SearchQuerySchema.safeParse({
-    q: rawQ,
-    skipCache: rawSkipCache,
+    q: request.nextUrl.searchParams.get('q') || '',
   });
 
   if (!validation.success) {
@@ -39,23 +36,27 @@ export async function GET(request: NextRequest) {
       {
         success: false,
         error: 'INVALID_QUERY',
-        message: validation.error.errors[0]?.message || 'Query tidak valid',
+        message: validation.error.issues[0]?.message || 'Query tidak valid',
       },
       { status: 400 }
     );
   }
 
-  const { q, skipCache } = validation.data;
+  const { q } = validation.data;
 
   try {
     // 4. Execute Radar aggregation (Checks Redis -> Adapters -> Normalizer)
-    const result = await radarAggregator.search(q, skipCache);
+    const result = await radarAggregator.search(q);
 
-    // 5. Fire-and-forget logging to Neon Database (non-blocking)
-    recordSearchQuery(q);
-    if (result.offers.length > 0) {
-      recordPriceSnapshots(q, result.offers);
-    }
+    // 5. Log to Neon. Awaited (in parallel) because un-awaited promises may be frozen
+    //    on serverless once the response is sent; both helpers swallow their own errors.
+    //    Snapshots are only stored for fresh (non-cached) results to avoid duplicates.
+    await Promise.all([
+      recordSearchQuery(q),
+      !result.cached && result.offers.length > 0
+        ? recordPriceSnapshots(q, result.offers)
+        : Promise.resolve(),
+    ]);
 
     // 6. Build response with rate limit and cache headers
     const response = NextResponse.json(
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error('[API /api/radar/search] Unhandled error:', error);
+    logger.error('radar.search_failed', error, { query: q });
     return NextResponse.json(
       {
         success: false,

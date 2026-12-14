@@ -27,7 +27,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
           const isLast = idx === items.length - 1;
           return (
             <li key={idx} className="flex items-center space-x-2">
-              <GoogleIcon name="chevron_right" size={15} className="text-stone-400" />
+              <GoogleIcon name="chevron_right" size={15} className="text-stone-500" />
               {item.href && !isLast ? (
                 <Link
                   href={item.href}

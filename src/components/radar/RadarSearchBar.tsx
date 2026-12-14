@@ -136,7 +136,7 @@ export function RadarSearchBar({
     <div className="w-full">
       <form onSubmit={handleSubmit} className="relative">
         <div className="relative flex h-14 w-full items-center rounded-2xl border-2 border-stone-200 bg-white shadow-card transition-all focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/10">
-          <GoogleIcon name="search" size={20} className="ml-4 shrink-0 text-primary-400" />
+          <GoogleIcon name="search" size={20} className="ml-4 shrink-0 text-primary-500" />
 
           {/* Search input field starts empty so user types from clean slate */}
           <input
@@ -144,7 +144,7 @@ export function RadarSearchBar({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder || defaultPlaceholderText}
-            className="h-full w-full rounded-2xl bg-transparent px-3 text-sm font-medium text-primary-900 placeholder:text-stone-400 focus:outline-none sm:text-base"
+            className="h-full w-full rounded-2xl bg-transparent px-3 text-sm font-medium text-primary-900 placeholder:text-stone-500 focus:outline-none sm:text-base"
           />
 
           {/* Clear input button */}
@@ -152,7 +152,7 @@ export function RadarSearchBar({
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="mr-2 p-1.5 text-stone-400 hover:text-stone-700 rounded-full transition-colors"
+              className="mr-2 p-1.5 text-stone-500 hover:text-stone-700 rounded-full transition-colors"
               aria-label="Bersihkan pencarian"
             >
               <GoogleIcon name="close" size={16} />
@@ -214,7 +214,7 @@ export function RadarSearchBar({
               )}
               <span>{chip.query}</span>
               {chip.tag && !isActive && (
-                <span className="text-[9px] px-1 py-0.2 rounded bg-stone-200/70 text-stone-600 font-normal">
+                <span className="text-[11px] px-1 py-0.2 rounded bg-stone-200/70 text-stone-600 font-normal">
                   {chip.tag}
                 </span>
               )}

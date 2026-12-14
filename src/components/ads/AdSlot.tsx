@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Script from 'next/script';
 import { ADS_CONFIG, AdPosition } from '@/config/ads';
 import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 interface AdSlotProps {
   position: AdPosition;
@@ -17,81 +17,76 @@ declare global {
   }
 }
 
+/**
+ * A single AdSense unit.
+ *
+ * - The adsbygoogle.js library is loaded ONCE in the root layout; this component
+ *   must not inject it again.
+ * - In production, a slot without a slot ID renders nothing instead of a
+ *   developer placeholder.
+ * - The "Iklan" label sits above the unit (never overlapping the creative), and
+ *   the whole wrapper collapses when AdSense reports the slot as unfilled
+ *   (see `.ad-slot` rules in globals.css).
+ */
 export function AdSlot({ position, className, slotId }: AdSlotProps) {
-  const adRef = useRef<HTMLModElement>(null);
-  const isLoadedRef = useRef(false);
-
-  if (!ADS_CONFIG.enabled) {
-    return null;
-  }
+  const insRef = useRef<HTMLModElement>(null);
 
   const slot = ADS_CONFIG.slots[position];
-  if (!slot) return null;
-
-  const actualSlotId = slotId || slot.slotId;
+  const actualSlotId = slotId || slot?.slotId || '';
   const clientId = ADS_CONFIG.clientId;
+  const canServeAd = ADS_CONFIG.enabled && Boolean(slot && clientId && actualSlotId);
 
+  // Hooks must run unconditionally (Rules of Hooks); the guard lives inside.
   useEffect(() => {
-    // Only attempt to push ad if real clientId exists and hasn't been initialized
-    if (clientId && actualSlotId && !isLoadedRef.current) {
-      try {
-        if (typeof window !== 'undefined') {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-          isLoadedRef.current = true;
-        }
-      } catch (err) {
-        console.error('AdSense initialization error:', err);
-      }
+    const ins = insRef.current;
+    if (!canServeAd || !ins) return;
+    // Already initialised (React StrictMode re-runs effects in development).
+    if (ins.getAttribute('data-adsbygoogle-status')) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (err) {
+      console.error('AdSense initialization error:', err);
     }
-  }, [clientId, actualSlotId]);
+  }, [canServeAd, actualSlotId]);
+
+  if (!ADS_CONFIG.enabled || !slot) return null;
+  if (!canServeAd && !ADS_CONFIG.showPlaceholders) return null;
 
   return (
     <aside
-      aria-label="Iklan Sponsor"
-      className={clsx(
-        'group relative my-3 flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-stone-200/80 bg-stone-50/60 p-2 text-center transition-colors',
-        slot.minHeight,
-        className
-      )}
+      aria-label="Iklan"
+      className={twMerge(clsx('ad-slot my-8 flex w-full flex-col items-center', className))}
     >
-      {/* Google AdSense Script (Injected once per client ID) */}
-      {clientId && (
-        <Script
-          id="google-adsense"
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`}
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
-      )}
+      <span className="mb-1 select-none self-start font-mono text-[11px] font-medium uppercase tracking-wider text-stone-500">
+        Iklan
+      </span>
 
-      {/* Compliance Label */}
-      <div className="absolute right-2 top-1.5 select-none">
-        <span className="font-mono text-[9px] font-semibold tracking-wider text-stone-400 uppercase">
-          Sponsored
-        </span>
-      </div>
-
-      {clientId && actualSlotId ? (
-        // Real Google AdSense Unit
-        <ins
-          ref={adRef}
-          className="adsbygoogle block w-full"
-          style={{ display: 'block' }}
-          data-ad-client={clientId}
-          data-ad-slot={actualSlotId}
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-        />
+      {canServeAd ? (
+        <div className={clsx('w-full', slot.minHeight)}>
+          <ins
+            ref={insRef}
+            className="adsbygoogle block w-full"
+            style={{ display: 'block' }}
+            data-ad-client={clientId}
+            data-ad-slot={actualSlotId}
+            data-ad-format={slot.format}
+            data-full-width-responsive={slot.fullWidthResponsive ? 'true' : 'false'}
+          />
+        </div>
       ) : (
-        // Clean Developer / Placeholder Preview
-        <div className="flex flex-col items-center justify-center py-2 text-stone-400">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-wide text-stone-500 uppercase">
-            <span>[ {slot.label} ]</span>
-          </div>
-          <p className="mt-0.5 text-[10px] text-stone-400">
+        // Development-only placeholder so layouts can be reviewed without live ads.
+        <div
+          className={clsx(
+            'flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-stone-50/60 p-2 text-center text-stone-500',
+            slot.minHeight
+          )}
+        >
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wide text-stone-500">
+            [ {slot.label} ]
+          </span>
+          <span className="mt-0.5 text-[11px]">
             {slot.dimensions.desktop} (Desktop) / {slot.dimensions.mobile} (Mobile)
-          </p>
+          </span>
         </div>
       )}
     </aside>

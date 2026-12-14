@@ -18,7 +18,10 @@ export function normalizeRadarOffers(
       ...o,
       originalPrice: Math.round(o.originalPrice || o.currentPrice),
       currentPrice: Math.round(o.currentPrice),
-      rating: Math.min(5.0, Math.max(1.0, Math.round(Number(o.rating || 4.8) * 10) / 10)),
+      rating:
+        o.rating == null || !Number.isFinite(Number(o.rating)) || Number(o.rating) <= 0
+          ? null
+          : Math.min(5.0, Math.max(1.0, Math.round(Number(o.rating) * 10) / 10)),
       isLowestPrice: false,
     }));
 
@@ -34,6 +37,7 @@ export function normalizeRadarOffers(
       updatedAt: new Date().toISOString(),
       cached: isCached,
       offers: [],
+      hasSampleData: false,
       disclaimer: RADAR_PRICE_DISCLAIMER,
     };
   }
@@ -60,6 +64,7 @@ export function normalizeRadarOffers(
     updatedAt: new Date().toISOString(),
     cached: isCached,
     offers: validOffers,
+    hasSampleData: validOffers.some((o) => o.dataSource === 'sample'),
     disclaimer: RADAR_PRICE_DISCLAIMER,
   };
 }

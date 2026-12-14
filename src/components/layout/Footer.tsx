@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { MarketplaceIcon } from '@/components/ui/MarketplaceIcon';
 import { siteConfig } from '@/config/site';
 
@@ -10,9 +11,11 @@ export function Footer() {
           {/* Brand Col */}
           <div className="lg:col-span-2">
             <Link href="/" className="group flex items-center gap-2.5">
-              <img
+              <Image
                 src="/logo-icon.png"
                 alt="MarketplaceIntel Logo"
+                width={32}
+                height={32}
                 className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105"
               />
               <span className="font-display text-base font-bold text-primary-900">
@@ -22,7 +25,7 @@ export function Footer() {
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-primary-500">
               Platform intelijen harga dan utilitas finansial e-commerce Indonesia. Membantu konsumen menemukan harga termurah serta membantu UMKM menghitung margin laba bersih secara transparan.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-primary-400">
+            <div className="mt-4 flex flex-wrap gap-2 text-xs text-primary-500">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/80 bg-white/80 px-2.5 py-1 font-medium text-stone-700 shadow-2xs">
                 <MarketplaceIcon id="shopee" size={16} /> Shopee
               </span>
@@ -138,12 +141,23 @@ export function Footer() {
 
         {/* Disclaimer and Copyright */}
         <div className="mt-8 border-t border-stone-200/80 pt-6">
-          <p className="text-[11px] leading-relaxed text-primary-400">
+          <p className="text-xs leading-relaxed text-primary-600">
             <strong>Disclaimer:</strong> {siteConfig.disclaimer} Seluruh simulasi tarif komisi dihitung
             berdasarkan model prototype edukasi dan estimasi publik terakhir yang diverifikasi. Selalu
             periksa tagihan faktur settlement resmi pada seller center masing-masing marketplace.
           </p>
-          <p className="mt-3 text-[11px] text-primary-400">
+          <nav aria-label="Informasi situs" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-primary-700">
+            <Link href="/tentang" className="hover:text-primary-900 hover:underline">
+              Tentang Kami
+            </Link>
+            <Link href="/kontak" className="hover:text-primary-900 hover:underline">
+              Kontak
+            </Link>
+            <Link href="/kebijakan-privasi" className="hover:text-primary-900 hover:underline">
+              Kebijakan Privasi
+            </Link>
+          </nav>
+          <p className="mt-3 text-xs text-primary-600">
             © {new Date().getFullYear()} {siteConfig.name}. Hak cipta dilindungi undang-undang.
           </p>
         </div>

@@ -45,3 +45,9 @@
   font-feature-settings: 'liga';
   user-select: none;
 }
+
+/* AdSense: collapse the whole slot (label included) when Google has no ad to fill it,
+   so visitors never see an empty "Iklan" box. */
+.ad-slot:has(ins.adsbygoogle[data-ad-status='unfilled']) {
+  display: none;
+}

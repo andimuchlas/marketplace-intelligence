@@ -112,7 +112,7 @@ export function RadarClientContainer({
             </p>
           </div>
           <Link
-            href="/marketplace-calculator"
+            href="/seller/kalkulator"
             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary-900 px-5 py-3 text-xs font-semibold text-white shadow-card hover:bg-black transition-all active:scale-95"
           >
             <span>Buka Kalkulator Seller</span>

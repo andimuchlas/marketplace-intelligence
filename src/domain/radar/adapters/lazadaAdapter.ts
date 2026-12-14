@@ -1,5 +1,6 @@
 import { MarketplaceAdapter, MarketplaceProductOffer } from '../types';
 import { generateMarketplaceMockCatalog } from '../mockCatalog';
+import { logger } from '@/lib/observability/logger';
 
 export class LazadaAdapter implements MarketplaceAdapter {
   readonly marketplaceId = 'lazada';
@@ -14,7 +15,7 @@ export class LazadaAdapter implements MarketplaceAdapter {
         const res = await this.fetchLazadaAPI(keyword, appKey, appSecret);
         if (res.length > 0) return res;
       } catch (err) {
-        console.warn('[LazadaAdapter] Live API fetch failed, falling back to mock:', err);
+        logger.warn('radar.adapter_live_failed', { marketplace: 'lazada', error: String(err) });
       }
     }
 

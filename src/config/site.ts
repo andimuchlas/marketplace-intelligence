@@ -7,6 +7,13 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.radarharga.shop',
   ogImage: '/og-image.png',
   author: 'Marketplace Intelligence Team',
+  /**
+   * Public contact address shown on /kontak and /kebijakan-privasi.
+   * Set NEXT_PUBLIC_CONTACT_EMAIL to a mailbox you actually read.
+   */
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || '',
+  /** Effective date of the current privacy policy (update when the text changes). */
+  privacyPolicyUpdatedAt: '2026-12-14',
   disclaimer:
     'Situs ini merupakan alat utilitas independen untuk edukasi UMKM dan bukan bagian resmi dari Shopee, Tokopedia, TikTok, atau Lazada. Seluruh merek dagang dan hak cipta merupakan milik masing-masing perusahaan.',
   navItems: [

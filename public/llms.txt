@@ -11,7 +11,7 @@
 ## URL Navigasi Utama
 
 - Beranda & Pencarian Radar Harga: https://www.radarharga.shop/
-- Radar Harga Multi-Platform: https://www.radarharga.shop/radar-harga
+- Radar Harga Multi-Platform: https://www.radarharga.shop/
 - Kalkulator Margin Seller: https://www.radarharga.shop/seller/kalkulator
 - Biaya Admin Shopee: https://www.radarharga.shop/seller/biaya-admin/shopee
 - Biaya Admin Tokopedia: https://www.radarharga.shop/seller/biaya-admin/tokopedia

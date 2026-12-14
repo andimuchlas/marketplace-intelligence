@@ -48,7 +48,7 @@ export function CurrencyInput({
           {label} {required && <span className="text-rose-500">*</span>}
         </label>
         {hint && (
-          <span className="text-[11px] leading-tight text-primary-400 truncate max-w-[50%] text-right" title={hint}>
+          <span className="text-[11px] leading-tight text-primary-500 truncate max-w-[50%] text-right" title={hint}>
             {hint}
           </span>
         )}

@@ -87,7 +87,7 @@ export function Toaster() {
               <button
                 type="button"
                 onClick={() => removeToast(t.id)}
-                className="shrink-0 rounded p-0.5 text-stone-400 hover:text-stone-700 transition-colors"
+                className="shrink-0 rounded p-0.5 text-stone-500 hover:text-stone-700 transition-colors"
                 aria-label="Tutup"
               >
                 <GoogleIcon name="close" size={14} />

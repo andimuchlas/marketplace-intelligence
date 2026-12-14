@@ -51,14 +51,11 @@ export default function SellerPortalPage() {
       <FaqPageJsonLd items={faqItems} />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        {/* Top Ad Slot Banner */}
-        <AdSlot position="top" className="mb-8" />
-
         {/* Hero Section (Wise Style) */}
         <section className="mb-10 text-center sm:mb-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 py-1 text-xs font-semibold text-primary-700 shadow-subtle">
             <GoogleIcon name="monitoring" size={16} className="text-emerald-600" />
-            <span>Kalkulator Finansial Penjual E-Commerce 2025</span>
+            <span>Kalkulator Finansial Penjual E-Commerce</span>
           </div>
 
           <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-primary-900 sm:text-5xl lg:text-6xl">
@@ -127,7 +124,7 @@ export default function SellerPortalPage() {
             <div className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-card transition-all hover:border-orange-300 hover:shadow-elevated">
               <div className="flex items-center justify-between">
                 <MarketplaceIcon id="shopee" size={28} withBackground />
-                <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-orange-700">
+                <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700">
                   Fashion & FMCG
                 </span>
               </div>
@@ -153,7 +150,7 @@ export default function SellerPortalPage() {
             <div className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-card transition-all hover:border-emerald-300 hover:shadow-elevated">
               <div className="flex items-center justify-between">
                 <MarketplaceIcon id="tokopedia" size={28} withBackground />
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                   Gadget & Home
                 </span>
               </div>
@@ -179,7 +176,7 @@ export default function SellerPortalPage() {
             <div className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-card transition-all hover:border-stone-400 hover:shadow-elevated">
               <div className="flex items-center justify-between">
                 <MarketplaceIcon id="tiktok-shop" size={28} withBackground />
-                <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-bold text-stone-800">
+                <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-bold text-stone-800">
                   Live & Affiliate
                 </span>
               </div>
@@ -205,7 +202,7 @@ export default function SellerPortalPage() {
             <div className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-card transition-all hover:border-blue-300 hover:shadow-elevated">
               <div className="flex items-center justify-between">
                 <MarketplaceIcon id="lazada" size={28} withBackground />
-                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-blue-700">
+                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
                   LazMall & Brand
                 </span>
               </div>

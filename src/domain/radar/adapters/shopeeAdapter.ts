@@ -1,5 +1,6 @@
 import { MarketplaceAdapter, MarketplaceProductOffer } from '../types';
 import { generateMarketplaceMockCatalog } from '../mockCatalog';
+import { logger } from '@/lib/observability/logger';
 
 export class ShopeeAdapter implements MarketplaceAdapter {
   readonly marketplaceId = 'shopee';
@@ -15,7 +16,7 @@ export class ShopeeAdapter implements MarketplaceAdapter {
         const res = await this.fetchShopeeGraphQL(keyword, appId, appSecret);
         if (res.length > 0) return res;
       } catch (err) {
-        console.warn('[ShopeeAdapter] Live GraphQL fetch failed, falling back to mock:', err);
+        logger.warn('radar.adapter_live_failed', { marketplace: 'shopee', error: String(err) });
       }
     }
 
@@ -76,14 +77,16 @@ export class ShopeeAdapter implements MarketplaceAdapter {
       originalPrice: Math.round(node.priceMax || node.price),
       currentPrice: Math.round(node.priceMin || node.price),
       discountPercentage: node.priceMax ? Math.round(((node.priceMax - node.priceMin) / node.priceMax) * 100) : 0,
-      rating: Number(node.ratingStar) || 4.8,
-      totalSold: Number(node.sales) || 1200,
-      shopName: node.shopName || 'Shopee Official Store',
-      shopCity: 'Jakarta Pusat',
-      isOfficialStore: true,
+      rating: Number(node.ratingStar) || null,
+      totalSold: Number(node.sales) || 0,
+      shopName: node.shopName || 'Toko Shopee',
+      shopCity: undefined,
+      // The API response used here has no official-store flag: don't claim one.
+      isOfficialStore: false,
       imageUrl: node.imageUrl || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300',
       affiliateUrl: node.productLink || `https://shopee.co.id/search?keyword=${encodeURIComponent(keyword)}`,
       isLowestPrice: false,
+      dataSource: 'live' as const,
     }));
   }
 

@@ -8,6 +8,7 @@ import { SearchBestDealBanner } from './SearchBestDealBanner';
 import { SearchFilterSidebar, FilterState } from './SearchFilterSidebar';
 import { SearchProductGrid } from './SearchProductGrid';
 import { RadarDisclaimerBox } from '@/components/radar/RadarDisclaimerBox';
+import { SampleDataNotice } from '@/components/radar/SampleDataNotice';
 
 interface SearchCatalogContainerProps {
   initialResult: PriceRadarResult;
@@ -84,7 +85,7 @@ export function SearchCatalogContainer({
 
     // 5. Rating Filter
     if (filters.minRating !== null) {
-      list = list.filter((o) => o.rating >= filters.minRating!);
+      list = list.filter((o) => (o.rating ?? 0) >= filters.minRating!);
     }
 
     // 6. Discount Only Filter
@@ -101,7 +102,7 @@ export function SearchCatalogContainer({
         list.sort((a, b) => b.currentPrice - a.currentPrice);
         break;
       case 'rating_desc':
-        list.sort((a, b) => b.rating - a.rating);
+        list.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
         break;
       case 'sales_desc':
         list.sort((a, b) => b.totalSold - a.totalSold);
@@ -131,6 +132,8 @@ export function SearchCatalogContainer({
       {/* 1. Best Deal Highlight Banner */}
       <SearchBestDealBanner result={initialResult} />
 
+      {initialResult.hasSampleData && <SampleDataNotice />}
+
       {/* 2. Catalog Control Bar (Count, Sort tabs, Mobile filter trigger) */}
       <div className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-3 sm:p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
         {/* Result Counter & Search Keywords */}
@@ -152,7 +155,7 @@ export function SearchCatalogContainer({
             <GoogleIcon name="tune" size={14} className="text-emerald-700" />
             <span>Filter</span>
             {activeFilterCount > 0 && (
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -199,13 +202,13 @@ export function SearchCatalogContainer({
         />
 
         {/* Right Product Grid */}
-        <main className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0">
           <SearchProductGrid
             offers={filteredOffers}
             query={initialQuery}
             onResetFilters={handleResetFilters}
           />
-        </main>
+        </div>
       </div>
 
       {/* 4. Consumer Price Transparency Box */}

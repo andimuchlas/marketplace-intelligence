@@ -38,7 +38,7 @@ export const IconStar = ({ filled = true, className = 'text-amber-500', size = 1
   <GoogleIcon name="star" filled={filled} className={className} size={size} {...props} />
 );
 
-export const IconMapPin = ({ size = 14, className = 'text-stone-400', ...props }: IconHelperProps) => (
+export const IconMapPin = ({ size = 14, className = 'text-stone-500', ...props }: IconHelperProps) => (
   <GoogleIcon name="location_on" size={size} className={className} {...props} />
 );
 

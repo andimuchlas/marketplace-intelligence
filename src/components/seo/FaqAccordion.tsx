@@ -41,7 +41,7 @@ export function FaqAccordion({ items, title = 'Pertanyaan yang Sering Diajukan (
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`h-5 w-5 flex-shrink-0 text-primary-400 transition-transform duration-200 ${
+                  className={`h-5 w-5 flex-shrink-0 text-primary-500 transition-transform duration-200 ${
                     isOpen ? 'rotate-180 text-emerald-600' : ''
                   }`}
                 />

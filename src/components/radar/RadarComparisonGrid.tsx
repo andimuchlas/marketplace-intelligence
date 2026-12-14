@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { GoogleIcon } from '@/components/ui/Icon';
 import { PriceRadarResult, MarketplaceProductOffer } from '@/domain/radar/types';
 import { formatRupiah } from '@/lib/formatting/currency';
+import { SampleDataBadge, SampleDataNotice } from './SampleDataNotice';
+import { trackAffiliateClick } from '@/lib/analytics';
 
 interface RadarComparisonGridProps {
   result: PriceRadarResult;
@@ -44,7 +46,10 @@ export function RadarComparisonGrid({ result }: RadarComparisonGridProps) {
     return null;
   }
 
-  const hasSavings = result.priceDelta > 0;
+  const winner = result.offers.find((o) => o.isLowestPrice) ?? result.offers[0];
+  // Savings claims are only made when the cheapest offer is a real listing.
+  const isSampleWinner = winner?.dataSource === 'sample';
+  const hasSavings = !isSampleWinner && result.priceDelta > 0;
 
   return (
     <div className="w-full">
@@ -57,14 +62,14 @@ export function RadarComparisonGrid({ result }: RadarComparisonGridProps) {
                 <GoogleIcon name="emoji_events" size={14} filled className="text-emerald-700" />
                 Hasil Radar Harga
               </span>
-              <span className="text-xs text-primary-400">
+              <span className="text-xs text-primary-500">
                 Pencarian: &quot;<strong className="text-primary-800">{result.query}</strong>&quot;
               </span>
             </div>
 
             <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
               <span className="text-lg font-bold text-primary-900 sm:text-xl">
-                Harga Termurah:{' '}
+                {isSampleWinner ? 'Contoh Harga Termurah:' : 'Harga Termurah:'}{' '}
                 <span className="font-mono text-emerald-600 tabular-nums">
                   {formatRupiah(result.lowestPrice)}
                 </span>
@@ -87,6 +92,8 @@ export function RadarComparisonGrid({ result }: RadarComparisonGridProps) {
           </div>
         </div>
       </div>
+
+      {result.hasSampleData && <SampleDataNotice className="mt-4" />}
 
       {/* 2. Side-by-Side 4 Platform Grid */}
       <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -113,7 +120,7 @@ function OfferCard({ offer, query }: { offer: MarketplaceProductOffer; query: st
     offer.affiliateUrl
   )}`;
 
-  const formattedRating = Number(offer.rating || 4.8).toFixed(1);
+  const isSample = offer.dataSource === 'sample';
 
   return (
     <motion.div
@@ -143,7 +150,8 @@ function OfferCard({ offer, query }: { offer: MarketplaceProductOffer; query: st
             <span className={`h-2 w-2 rounded-full ${meta.dotColor}`} />
             {meta.name}
           </span>
-          {offer.isOfficialStore && (
+          {isSample && <SampleDataBadge />}
+          {!isSample && offer.isOfficialStore && (
             <span className="flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700">
               <GoogleIcon name="verified" size={14} filled className="text-emerald-600" />
               Resmi
@@ -166,11 +174,11 @@ function OfferCard({ offer, query }: { offer: MarketplaceProductOffer; query: st
           </div>
           {offer.originalPrice > offer.currentPrice && (
             <div className="mt-1 flex items-center gap-1.5 text-xs">
-              <span className="font-mono text-primary-400 line-through tabular-nums">
+              <span className="font-mono text-primary-500 line-through tabular-nums">
                 {formatRupiah(offer.originalPrice)}
               </span>
-              {offer.discountPercentage && (
-                <span className="rounded bg-rose-50 border border-rose-100 px-1.5 py-0.2 font-mono text-[10px] font-bold text-rose-600">
+              {(offer.discountPercentage ?? 0) > 0 && (
+                <span className="rounded bg-rose-50 border border-rose-100 px-1.5 py-0.2 font-mono text-[11px] font-bold text-rose-600">
                   -{offer.discountPercentage}%
                 </span>
               )}
@@ -183,22 +191,30 @@ function OfferCard({ offer, query }: { offer: MarketplaceProductOffer; query: st
           <div className="flex items-center justify-between">
             <span className="truncate font-medium text-primary-700">{offer.shopName}</span>
             {offer.shopCity && (
-              <span className="flex items-center gap-0.5 text-[11px] text-primary-400">
-                <GoogleIcon name="location_on" size={13} className="text-stone-400" />
+              <span className="flex items-center gap-0.5 text-[11px] text-primary-500">
+                <GoogleIcon name="location_on" size={13} className="text-stone-500" />
                 {offer.shopCity}
               </span>
             )}
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between text-[11px]">
-            <span className="flex items-center gap-1 font-semibold text-amber-600">
-              <GoogleIcon name="star" size={14} filled className="text-amber-500" />
-              <span>{formattedRating}</span>
-            </span>
-            <span className="font-mono text-primary-400 tabular-nums">
-              {offer.totalSold > 1000 ? `${(offer.totalSold / 1000).toFixed(1)}rb terjual` : `${offer.totalSold} terjual`}
-            </span>
-          </div>
+          {(offer.rating !== null || offer.totalSold > 0) && (
+            <div className="mt-1.5 flex items-center justify-between text-xs">
+              {offer.rating !== null ? (
+                <span className="flex items-center gap-1 font-semibold text-amber-700">
+                  <GoogleIcon name="star" size={14} filled className="text-amber-500" />
+                  <span>{offer.rating.toFixed(1)}</span>
+                </span>
+              ) : (
+                <span />
+              )}
+              {offer.totalSold > 0 && (
+                <span className="font-mono text-primary-600 tabular-nums">
+                  {offer.totalSold >= 1000 ? `${(offer.totalSold / 1000).toFixed(1)}rb terjual` : `${offer.totalSold} terjual`}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -206,6 +222,13 @@ function OfferCard({ offer, query }: { offer: MarketplaceProductOffer; query: st
       <div className="p-5 pt-0">
         <a
           href={clickTrackingUrl}
+          onClick={() =>
+            trackAffiliateClick({
+              marketplace: offer.marketplaceId,
+              placement: 'radar_grid',
+              dataSource: offer.dataSource,
+            })
+          }
           target="_blank"
           rel="noopener noreferrer nofollow sponsored"
           className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 px-4 text-xs font-semibold shadow-xs transition-all active:scale-[0.98] ${
@@ -214,7 +237,7 @@ function OfferCard({ offer, query }: { offer: MarketplaceProductOffer; query: st
               : 'border border-stone-300 bg-white text-primary-800 hover:border-emerald-600 hover:text-emerald-800'
           }`}
         >
-          <span>Beli di {meta.name}</span>
+          <span>{isSample ? `Cek di ${meta.name}` : `Beli di ${meta.name}`}</span>
           <GoogleIcon name="open_in_new" size={14} />
         </a>
       </div>

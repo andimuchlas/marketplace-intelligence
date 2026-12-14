@@ -18,7 +18,7 @@ export function SearchProductGrid({
   if (offers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center shadow-xs">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-stone-100 text-stone-400">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-stone-100 text-stone-500">
           <GoogleIcon name="search_off" size={28} />
         </div>
         <h3 className="mt-4 font-display text-base font-bold text-stone-900">

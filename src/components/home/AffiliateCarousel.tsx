@@ -6,6 +6,7 @@ import { PromoSlide, DEFAULT_PROMOTIONS, TrustBadgeItem } from '@/config/promos'
 import { MarketplaceIcon } from '@/components/ui/MarketplaceIcon';
 import { GoogleIcon } from '@/components/ui/Icon';
 import { formatRupiah } from '@/lib/formatting/currency';
+import { trackAffiliateClick } from '@/lib/analytics';
 
 interface AffiliateCarouselProps {
   initialPromos?: PromoSlide[];
@@ -99,9 +100,12 @@ export function AffiliateCarousel({
   }, [isPaused, paginate, total]);
 
   const handleSlideClick = (promo: PromoSlide) => {
+    trackAffiliateClick({ marketplace: promo.marketplace, placement: 'promo_carousel' });
     try {
+      // keepalive lets the beacon finish even though a new tab takes focus
       fetch('/api/radar/click', {
         method: 'POST',
+        keepalive: true,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           marketplace: promo.marketplace,
@@ -209,7 +213,7 @@ export function AffiliateCarousel({
           </button>
 
           {/* Counter */}
-          <span className="font-mono text-xs font-medium text-stone-400 ml-1">
+          <span className="font-mono text-xs font-medium text-stone-500 ml-1">
             {currentIndex + 1}/{total}
           </span>
         </div>
@@ -243,9 +247,12 @@ export function AffiliateCarousel({
               onClick={() => handleSlideClick(activePromo)}
               className="relative aspect-square w-44 sm:w-52 md:w-56 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-stone-200/80 bg-stone-50 shadow-md group/img"
             >
+              {/* Admin-provided URLs can be on any host, which next/image cannot allow-list. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activePromo.imageUrl}
                 alt={activePromo.title}
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-300 group-hover/img:scale-105"
                 loading="lazy"
               />
@@ -305,7 +312,7 @@ export function AffiliateCarousel({
                     {formatRupiah(activePromo.dealPrice || 312000)}
                   </span>
                   {activePromo.originalPrice && (
-                    <span className="font-mono text-sm sm:text-base font-medium text-stone-400 line-through tabular-nums">
+                    <span className="font-mono text-sm sm:text-base font-medium text-stone-500 line-through tabular-nums">
                       {formatRupiah(activePromo.originalPrice)}
                     </span>
                   )}
@@ -346,7 +353,7 @@ export function AffiliateCarousel({
                       <span className="font-bold text-stone-800 text-[11px] truncate">
                         {item.label}
                       </span>
-                      <span className="text-[10px] text-stone-600 truncate">
+                      <span className="text-[11px] text-stone-600 truncate">
                         {item.sublabel}
                       </span>
                     </div>

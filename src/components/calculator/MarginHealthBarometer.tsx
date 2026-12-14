@@ -64,7 +64,7 @@ export function MarginHealthBarometer({ margin }: MarginHealthBarometerProps) {
           />
         </div>
 
-        <div className="mt-1 flex justify-between text-[10px] font-mono text-primary-400">
+        <div className="mt-1 flex justify-between text-[11px] font-mono text-primary-500">
           <span>0% (Rugi)</span>
           <span>10% (Tipis)</span>
           <span>25% (Sehat)</span>

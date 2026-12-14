@@ -26,7 +26,7 @@ export default function NotFound() {
           <span>Kembali ke Beranda</span>
         </Link>
         <Link
-          href="/marketplace-calculator"
+          href="/seller/kalkulator"
           className="inline-flex items-center gap-2 rounded-xl bg-primary-900 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-primary-800"
         >
           <Calculator className="h-4 w-4" />

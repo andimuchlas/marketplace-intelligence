@@ -1,61 +1,29 @@
-import Redis from 'ioredis';
+import { getOptionalRedis } from '@/lib/redis';
 
 interface CacheEntry<T> {
   value: T;
   expiresAt: number;
 }
 
+/** Max entries kept in the in-memory fallback (oldest evicted first). */
+const MEMORY_MAX_ENTRIES = 500;
+
 class RadarCacheService {
-  private redisClient: Redis | null = null;
-  private isRedisAvailable = false;
+  private redis = getOptionalRedis();
   private memoryCache = new Map<string, CacheEntry<unknown>>();
-
-  constructor() {
-    this.initRedis();
-  }
-
-  private initRedis() {
-    const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-    try {
-      this.redisClient = new Redis(redisUrl, {
-        connectTimeout: 2000,
-        maxRetriesPerRequest: 1,
-        retryStrategy: () => null, // Don't block with endless retries
-        lazyConnect: true,
-      });
-
-      this.redisClient
-        .connect()
-        .then(() => {
-          this.isRedisAvailable = true;
-        })
-        .catch(() => {
-          this.isRedisAvailable = false;
-        });
-
-      this.redisClient.on('error', () => {
-        this.isRedisAvailable = false;
-      });
-
-      this.redisClient.on('connect', () => {
-        this.isRedisAvailable = true;
-      });
-    } catch {
-      this.isRedisAvailable = false;
-    }
-  }
 
   async get<T>(key: string): Promise<T | null> {
     // 1. Try Redis
-    if (this.isRedisAvailable && this.redisClient) {
+    const { client } = this.redis;
+    if (client && this.redis.isAvailable()) {
       try {
-        const raw = await this.redisClient.get(key);
+        const raw = await client.get(key);
         if (raw) {
           return JSON.parse(raw) as T;
         }
         return null;
       } catch {
-        this.isRedisAvailable = false;
+        this.redis.markUnavailable();
       }
     }
 
@@ -75,16 +43,22 @@ class RadarCacheService {
     const serialized = JSON.stringify(value);
 
     // 1. Try Redis
-    if (this.isRedisAvailable && this.redisClient) {
+    const { client } = this.redis;
+    if (client && this.redis.isAvailable()) {
       try {
-        await this.redisClient.set(key, serialized, 'EX', ttlSeconds);
+        await client.set(key, serialized, 'EX', ttlSeconds);
         return;
       } catch {
-        this.isRedisAvailable = false;
+        this.redis.markUnavailable();
       }
     }
 
-    // 2. In-Memory Fallback
+    // 2. In-Memory Fallback (bounded: Map keeps insertion order, so evict the oldest)
+    this.memoryCache.delete(key);
+    if (this.memoryCache.size >= MEMORY_MAX_ENTRIES) {
+      const oldestKey = this.memoryCache.keys().next().value;
+      if (oldestKey !== undefined) this.memoryCache.delete(oldestKey);
+    }
     this.memoryCache.set(key, {
       value,
       expiresAt: Date.now() + ttlSeconds * 1000,
@@ -92,11 +66,12 @@ class RadarCacheService {
   }
 
   async del(key: string): Promise<void> {
-    if (this.isRedisAvailable && this.redisClient) {
+    const { client } = this.redis;
+    if (client && this.redis.isAvailable()) {
       try {
-        await this.redisClient.del(key);
+        await client.del(key);
       } catch {
-        this.isRedisAvailable = false;
+        this.redis.markUnavailable();
       }
     }
     this.memoryCache.delete(key);

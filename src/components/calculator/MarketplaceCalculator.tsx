@@ -288,7 +288,7 @@ export function MarketplaceCalculator({
               <label htmlFor="affiliatePct" className="font-display text-xs font-semibold leading-tight text-primary-800 sm:text-sm">
                 Komisi Affiliate
               </label>
-              <span className="text-[11px] leading-tight text-primary-400 truncate max-w-[50%] text-right">
+              <span className="text-[11px] leading-tight text-primary-500 truncate max-w-[50%] text-right">
                 Kreator live
               </span>
             </div>
@@ -314,7 +314,7 @@ export function MarketplaceCalculator({
               <label htmlFor="sellerTier" className="font-display text-xs font-semibold leading-tight text-primary-800 sm:text-sm">
                 Status Toko
               </label>
-              <span className="text-[11px] leading-tight text-primary-400 truncate max-w-[50%] text-right">
+              <span className="text-[11px] leading-tight text-primary-500 truncate max-w-[50%] text-right">
                 Tingkatan seller
               </span>
             </div>
@@ -340,7 +340,7 @@ export function MarketplaceCalculator({
               <label htmlFor="categoryGroup" className="font-display text-xs font-semibold leading-tight text-primary-800 sm:text-sm">
                 Kategori Produk
               </label>
-              <span className="text-[11px] leading-tight text-primary-400 truncate max-w-[50%] text-right">
+              <span className="text-[11px] leading-tight text-primary-500 truncate max-w-[50%] text-right">
                 Kelompok fee
               </span>
             </div>
@@ -405,7 +405,7 @@ export function MarketplaceCalculator({
             <span>Reset Angka</span>
           </button>
 
-          <span className="text-[11px] text-primary-400">
+          <span className="text-[11px] text-primary-500">
             Kalkulasi otomatis dieksekusi instan di peramban Anda.
           </span>
         </div>

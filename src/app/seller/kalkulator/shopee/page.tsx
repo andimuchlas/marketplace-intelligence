@@ -1,4 +1,5 @@
 import { constructMetadata } from '@/lib/seo/metadata';
+import { FeeDataFreshness } from '@/components/seller/FeeDataFreshness';
 import { MarketplaceCalculator } from '@/components/calculator/MarketplaceCalculator';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -78,8 +79,8 @@ export default function ShopeeProfitCalculatorPage() {
           </p>
         </section>
 
-        {/* Top Ad */}
-        <AdSlot position="top" />
+        <FeeDataFreshness marketplaceId="shopee" />
+
 
         {/* Interactive Shopee Calculator */}
         <MarketplaceCalculator

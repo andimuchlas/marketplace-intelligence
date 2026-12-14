@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { GoogleIcon } from './Icon';
 
 export type MarketplacePlatformId = 'shopee' | 'tokopedia' | 'tiktok-shop' | 'lazada';
@@ -97,14 +98,13 @@ export function MarketplaceIcon({
         title={theme.name}
       >
         {logoUrl ? (
-          <img
+          <Image
             src={logoUrl}
             alt={theme.name}
             width={size}
             height={size}
             className="object-contain shrink-0"
             style={{ width: `${size}px`, height: `${size}px` }}
-            loading="lazy"
           />
         ) : (
           <GoogleIcon name={theme.iconName} size={size} filled />
@@ -119,14 +119,13 @@ export function MarketplaceIcon({
       title={theme.name}
     >
       {logoUrl ? (
-        <img
+        <Image
           src={logoUrl}
           alt={theme.name}
           width={size}
           height={size}
           className="object-contain shrink-0 inline-block"
           style={{ width: `${size}px`, height: `${size}px` }}
-          loading="lazy"
         />
       ) : (
         <GoogleIcon name={theme.iconName} size={size} filled />
